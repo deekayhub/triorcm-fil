@@ -64,7 +64,6 @@ class SidebarNavigationTest extends TestCase
      * @var list<string>
      */
     private const array ROADMAP_MODULES = [
-        'Attestations',
         'Tasks',
         'Reports',
     ];
