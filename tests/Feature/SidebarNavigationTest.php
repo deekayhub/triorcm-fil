@@ -64,7 +64,6 @@ class SidebarNavigationTest extends TestCase
      * @var list<string>
      */
     private const array ROADMAP_MODULES = [
-        'Tasks',
         'Reports',
     ];
 
@@ -156,10 +155,9 @@ class SidebarNavigationTest extends TestCase
         $user = $this->createUserWithRole();
 
         $this->actingAs($user)
-            ->get('/admin/tasks')
+            ->get('/admin/reports')
             ->assertOk()
-            ->assertSee('This module is in the roadmap.')
-            ->assertSee('Planned for Phase 7 of 9');
+            ->assertSee('This module is in the roadmap.');
     }
 
     public function test_mvp_module_page_shows_under_construction_message(): void

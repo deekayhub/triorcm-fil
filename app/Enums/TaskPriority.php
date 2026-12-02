@@ -2,7 +2,10 @@
 
 namespace App\Enums;
 
-enum TaskPriority: string
+use Filament\Support\Contracts\HasColor;
+use Filament\Support\Contracts\HasLabel;
+
+enum TaskPriority: string implements HasColor, HasLabel
 {
     case Low = 'low';
 
@@ -11,4 +14,44 @@ enum TaskPriority: string
     case High = 'high';
 
     case Urgent = 'urgent';
+
+    /**
+     * Human readable label for the priority.
+     */
+    public function getLabel(): string
+    {
+        return match ($this) {
+            self::Low => 'Low',
+            self::Medium => 'Medium',
+            self::High => 'High',
+            self::Urgent => 'Urgent',
+        };
+    }
+
+    /**
+     * Filament badge colour for the priority.
+     */
+    public function getColor(): string
+    {
+        return match ($this) {
+            self::Low => 'gray',
+            self::Medium => 'info',
+            self::High => 'warning',
+            self::Urgent => 'danger',
+        };
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function options(): array
+    {
+        $options = [];
+
+        foreach (self::cases() as $case) {
+            $options[$case->value] = $case->getLabel();
+        }
+
+        return $options;
+    }
 }

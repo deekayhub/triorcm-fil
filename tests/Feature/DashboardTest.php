@@ -8,8 +8,8 @@ use App\Enums\LoginEventStatus;
 use App\Enums\ProviderStatus;
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
-use App\Filament\Pages\Tasks;
 use App\Filament\Resources\Documents\DocumentResource;
+use App\Filament\Resources\Tasks\TaskResource;
 use App\Filament\Widgets\DashboardStats;
 use App\Filament\Widgets\DocumentStatusChart;
 use App\Filament\Widgets\EnrollmentPipelineChart;
@@ -296,7 +296,7 @@ class DashboardTest extends TestCase
 
         Livewire::test(PriorityTasks::class)
             ->assertSee('View all tasks')
-            ->assertSee(Tasks::getUrl())
+            ->assertSee(TaskResource::getUrl('index'))
             ->assertCanSeeTableRecords($tasks->take(10))
             ->assertCanNotSeeTableRecords($tasks->slice(10));
     }

@@ -4,7 +4,7 @@ namespace App\Filament\Widgets;
 
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
-use App\Filament\Pages\Tasks;
+use App\Filament\Resources\Tasks\TaskResource;
 use App\Models\Task;
 use Filament\Actions\Action;
 use Filament\Support\Enums\IconPosition;
@@ -36,7 +36,7 @@ class PriorityTasks extends TableWidget
             ->headerActions([
                 Action::make('viewAll')
                     ->label('View all tasks')
-                    ->url(Tasks::getUrl())
+                    ->url(TaskResource::getUrl('index'))
                     ->link()
                     ->icon('heroicon-m-arrow-up-right')
                     ->iconPosition(IconPosition::After),
