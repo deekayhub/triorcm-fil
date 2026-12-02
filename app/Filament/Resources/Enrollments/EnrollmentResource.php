@@ -13,6 +13,9 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 class EnrollmentResource extends Resource
 {
@@ -46,5 +49,24 @@ class EnrollmentResource extends Resource
             'create' => CreateEnrollment::route('/create'),
             'edit' => EditEnrollment::route('/{record}/edit'),
         ];
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->with(['provider', 'payer', 'assignedUser']);
+    }
+
+    public static function getRecordTitle(?Model $record): string|Htmlable|null
+    {
+        if (! $record instanceof Enrollment) {
+            return parent::getRecordTitle($record);
+        }
+
+        $title = collect([
+            $record->provider?->full_name,
+            $record->payer?->name,
+        ])->filter()->implode(' · ');
+
+        return $title !== '' ? $title : parent::getRecordTitle($record);
     }
 }
