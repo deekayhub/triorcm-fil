@@ -3,16 +3,23 @@
 namespace Tests\Feature;
 
 use App\Enums\AttestationStatus;
+use App\Enums\LicenseType;
 use App\Enums\ProviderStatus;
+use App\Enums\WorkHistoryType;
 use App\Filament\Resources\Providers\Csv\ProviderCsv;
 use App\Filament\Resources\Providers\Pages\CreateProvider;
 use App\Filament\Resources\Providers\Pages\EditProvider;
 use App\Filament\Resources\Providers\Pages\ListProviders;
 use App\Filament\Resources\Providers\Pages\ViewProvider;
 use App\Models\Attestation;
+use App\Models\Document;
+use App\Models\Enrollment;
+use App\Models\Payer;
 use App\Models\Practice;
 use App\Models\Provider;
 use App\Models\ProviderLicense;
+use App\Models\ProviderLocation;
+use App\Models\ProviderWorkHistory;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -195,6 +202,55 @@ class ProviderResourceTest extends TestCase
             ->assertSee('Zora')
             ->assertSee('Hale')
             ->assertSee($provider->npi);
+    }
+
+    public function test_view_page_renders_relational_profile_tables(): void
+    {
+        $user = $this->createUserWithRole();
+
+        $provider = Provider::factory()->create();
+
+        ProviderLicense::factory()->create([
+            'provider_id' => $provider->id,
+            'type' => LicenseType::StateLicense,
+            'number' => 'CA-123456',
+            'state' => 'CA',
+        ]);
+
+        ProviderLocation::factory()->create([
+            'provider_id' => $provider->id,
+            'address_line1' => '100 Main Street',
+            'city' => 'Springfield',
+        ]);
+
+        ProviderWorkHistory::factory()->create([
+            'provider_id' => $provider->id,
+            'type' => WorkHistoryType::Education,
+            'institution' => 'Hopkins Medical School',
+        ]);
+
+        Document::factory()->create([
+            'provider_id' => $provider->id,
+            'file_name' => 'board-certificate.pdf',
+        ]);
+
+        $payer = Payer::factory()->create(['name' => 'Aetna Health']);
+
+        Enrollment::factory()->create([
+            'provider_id' => $provider->id,
+            'payer_id' => $payer->id,
+            'reference_no' => 'ENR-99887',
+        ]);
+
+        $this->actingAs($user);
+
+        Livewire::test(ViewProvider::class, ['record' => $provider->getKey()])
+            ->assertSee('CA-123456')
+            ->assertSee('100 Main Street')
+            ->assertSee('Hopkins Medical School')
+            ->assertSee('board-certificate.pdf')
+            ->assertSee('Aetna Health')
+            ->assertSee('ENR-99887');
     }
 
     public function test_mark_attested_action_sets_dates_and_logs_attestation(): void

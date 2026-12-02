@@ -11,13 +11,16 @@ use App\Enums\ProviderStatus;
 use App\Enums\WorkHistoryType;
 use App\Models\Provider;
 use Filament\Infolists\Components\IconEntry;
+use Filament\Infolists\Components\RepeatableEntry;
+use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Component;
-use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\Models\Activity;
 
@@ -27,29 +30,49 @@ class ProviderInfolist
     {
         return $schema
             ->components([
+                View::make('filament.resources.providers.profile-hero')
+                    ->columnSpanFull(),
+
                 Tabs::make('Provider Profile')
+                    ->persistTabInQueryString()
                     ->tabs([
                         Tab::make('Basic Info')
-                            ->schema(self::basicInfoEntries())
-                            ->columns(2),
+                            ->icon(Heroicon::OutlinedUser)
+                            ->schema(self::basicInfoEntries()),
                         Tab::make('Specialties')
-                            ->schema(self::specialtyEntries())
-                            ->columns(2),
+                            ->icon(Heroicon::OutlinedAcademicCap)
+                            ->schema(self::specialtyEntries()),
                         Tab::make('Licenses and IDs')
+                            ->icon(Heroicon::OutlinedIdentification)
+                            ->badge(fn (Provider $record): ?string => self::countBadge($record->licenses->count()))
                             ->schema(fn (Provider $record): array => self::licenseRows($record)),
                         Tab::make('Practice Locations')
+                            ->icon(Heroicon::OutlinedMapPin)
+                            ->badge(fn (Provider $record): ?string => self::countBadge($record->locations->count()))
                             ->schema(fn (Provider $record): array => self::locationRows($record)),
                         Tab::make('Education and Work History')
+                            ->icon(Heroicon::OutlinedBuildingOffice2)
+                            ->badge(fn (Provider $record): ?string => self::countBadge($record->workHistory->count()))
                             ->schema(fn (Provider $record): array => self::workHistoryRows($record)),
                         Tab::make('Documents')
+                            ->icon(Heroicon::OutlinedDocumentText)
+                            ->badge(fn (Provider $record): ?string => self::countBadge($record->documents->count()))
                             ->schema(fn (Provider $record): array => self::documentRows($record)),
                         Tab::make('Enrollments')
+                            ->icon(Heroicon::OutlinedClipboardDocumentCheck)
+                            ->badge(fn (Provider $record): ?string => self::countBadge($record->enrollments->count()))
                             ->schema(fn (Provider $record): array => self::enrollmentRows($record)),
                         Tab::make('Notes and Activity')
+                            ->icon(Heroicon::OutlinedChatBubbleLeftRight)
                             ->schema(fn (Provider $record): array => self::notesAndActivity($record)),
                     ])
                     ->columnSpanFull(),
             ]);
+    }
+
+    private static function countBadge(int $count): ?string
+    {
+        return $count > 0 ? (string) $count : null;
     }
 
     /**
@@ -58,57 +81,89 @@ class ProviderInfolist
     private static function basicInfoEntries(): array
     {
         return [
-            TextEntry::make('first_name'),
-            TextEntry::make('last_name')
-                ->label('Last name'),
-            TextEntry::make('middle_name')
-                ->placeholder('—'),
-            TextEntry::make('suffix')
-                ->placeholder('—'),
-            TextEntry::make('date_of_birth')
-                ->label('Date of birth')
-                ->date('M d, Y'),
-            TextEntry::make('gender')
-                ->badge()
-                ->formatStateUsing(fn (Gender $state): string => Str::headline($state->value))
-                ->placeholder('—'),
-            TextEntry::make('ssn_last4')
-                ->label('SSN (last 4)'),
-            TextEntry::make('npi')
-                ->label('NPI'),
-            TextEntry::make('caqh_id')
-                ->label('CAQH ID')
-                ->placeholder('—'),
-            TextEntry::make('primary_email')
-                ->label('Primary email')
-                ->copyable(),
-            TextEntry::make('phone'),
-            TextEntry::make('status')
-                ->badge()
-                ->color(fn (ProviderStatus $state): string => match ($state) {
-                    ProviderStatus::Active => 'success',
-                    ProviderStatus::Pending => 'warning',
-                    ProviderStatus::Inactive => 'gray',
-                }),
-            TextEntry::make('assignedUser.name')
-                ->label('Assigned specialist')
-                ->placeholder('Unassigned'),
-            TextEntry::make('practice.name')
-                ->label('Practice'),
-            TextEntry::make('attested_at')
-                ->label('Last attested')
-                ->date('M d, Y')
-                ->placeholder('Never'),
-            TextEntry::make('attestation_due_at')
-                ->label('Attestation due')
-                ->date('M d, Y')
-                ->color(fn (?Provider $record): ?string => match (true) {
-                    $record?->attestation_due_at === null => null,
-                    $record->attestation_due_at->isPast() => 'danger',
-                    $record->attestation_due_at->lte(now()->addDays(30)) => 'warning',
-                    default => 'success',
-                })
-                ->placeholder('Not scheduled'),
+            Section::make('Personal details')
+                ->icon(Heroicon::OutlinedUser)
+                ->columns(3)
+                ->schema([
+                    TextEntry::make('first_name')
+                        ->label('First name'),
+                    TextEntry::make('middle_name')
+                        ->label('Middle name')
+                        ->placeholder('—'),
+                    TextEntry::make('last_name')
+                        ->label('Last name'),
+                    TextEntry::make('suffix')
+                        ->placeholder('—'),
+                    TextEntry::make('date_of_birth')
+                        ->label('Date of birth')
+                        ->date('M d, Y'),
+                    TextEntry::make('gender')
+                        ->badge()
+                        ->formatStateUsing(fn (Gender $state): string => Str::headline($state->value))
+                        ->placeholder('—'),
+                ]),
+
+            Section::make('Credentials and assignment')
+                ->icon(Heroicon::OutlinedIdentification)
+                ->columns(3)
+                ->schema([
+                    TextEntry::make('npi')
+                        ->label('NPI')
+                        ->copyable(),
+                    TextEntry::make('caqh_id')
+                        ->label('CAQH ID')
+                        ->copyable()
+                        ->placeholder('—'),
+                    TextEntry::make('ssn_last4')
+                        ->label('SSN (last 4)'),
+                    TextEntry::make('status')
+                        ->badge()
+                        ->color(fn (ProviderStatus $state): string => match ($state) {
+                            ProviderStatus::Active => 'success',
+                            ProviderStatus::Pending => 'warning',
+                            ProviderStatus::Inactive => 'gray',
+                        }),
+                    TextEntry::make('assignedUser.name')
+                        ->label('Assigned specialist')
+                        ->placeholder('Unassigned'),
+                    TextEntry::make('practice.name')
+                        ->label('Practice')
+                        ->placeholder('—'),
+                ]),
+
+            Section::make('Contact')
+                ->icon(Heroicon::OutlinedEnvelope)
+                ->columns(2)
+                ->schema([
+                    TextEntry::make('primary_email')
+                        ->label('Primary email')
+                        ->icon(Heroicon::OutlinedEnvelope)
+                        ->copyable(),
+                    TextEntry::make('phone')
+                        ->icon(Heroicon::OutlinedPhone)
+                        ->placeholder('—'),
+                ]),
+
+            Section::make('Attestation')
+                ->icon(Heroicon::OutlinedShieldCheck)
+                ->columns(2)
+                ->schema([
+                    TextEntry::make('attested_at')
+                        ->label('Last attested')
+                        ->date('M d, Y')
+                        ->placeholder('Never'),
+                    TextEntry::make('attestation_due_at')
+                        ->label('Attestation due')
+                        ->date('M d, Y')
+                        ->badge()
+                        ->placeholder('Not scheduled')
+                        ->color(fn (?Provider $record): ?string => match (true) {
+                            $record?->attestation_due_at === null => null,
+                            $record->attestation_due_at->isPast() => 'danger',
+                            $record->attestation_due_at->lte(today()->addDays(30)) => 'warning',
+                            default => 'success',
+                        }),
+                ]),
         ];
     }
 
@@ -118,27 +173,46 @@ class ProviderInfolist
     private static function specialtyEntries(): array
     {
         return [
-            TextEntry::make('primary_specialty')
-                ->label('Primary specialty')
-                ->placeholder('—'),
-            TextEntry::make('secondary_specialty')
-                ->label('Secondary specialty')
-                ->placeholder('—'),
-            TextEntry::make('taxonomy_code')
-                ->placeholder('—'),
-            IconEntry::make('board_certified')
-                ->label('Board certified')
-                ->boolean(),
-            TextEntry::make('board_name')
-                ->placeholder('—'),
-            TextEntry::make('certification_date')
-                ->label('Certified on')
-                ->date('M d, Y')
-                ->placeholder('—'),
-            TextEntry::make('expiry_date')
-                ->label('Certification expires')
-                ->date('M d, Y')
-                ->placeholder('—'),
+            Section::make('Specialty and taxonomy')
+                ->icon(Heroicon::OutlinedAcademicCap)
+                ->columns(3)
+                ->schema([
+                    TextEntry::make('primary_specialty')
+                        ->label('Primary specialty')
+                        ->placeholder('—'),
+                    TextEntry::make('secondary_specialty')
+                        ->label('Secondary specialty')
+                        ->placeholder('—'),
+                    TextEntry::make('taxonomy_code')
+                        ->label('Taxonomy code')
+                        ->placeholder('—'),
+                ]),
+
+            Section::make('Board certification')
+                ->icon(Heroicon::OutlinedShieldCheck)
+                ->columns(4)
+                ->schema([
+                    IconEntry::make('board_certified')
+                        ->label('Board certified')
+                        ->boolean(),
+                    TextEntry::make('board_name')
+                        ->label('Board')
+                        ->placeholder('—'),
+                    TextEntry::make('certification_date')
+                        ->label('Certified on')
+                        ->date('M d, Y')
+                        ->placeholder('—'),
+                    TextEntry::make('expiry_date')
+                        ->label('Certification expires')
+                        ->date('M d, Y')
+                        ->placeholder('—')
+                        ->color(fn (?Provider $record): ?string => match (true) {
+                            $record?->expiry_date === null => null,
+                            $record->expiry_date->isPast() => 'danger',
+                            $record->expiry_date->lte(today()->addDays(60)) => 'warning',
+                            default => null,
+                        }),
+                ]),
         ];
     }
 
@@ -149,53 +223,56 @@ class ProviderInfolist
     {
         if ($record->licenses->isEmpty()) {
             return [
-                TextEntry::make('licenses_empty')
-                    ->state('No licenses on file.'),
+                self::emptyState(
+                    Heroicon::OutlinedIdentification,
+                    'No licenses on file',
+                    'Licenses added to this provider will appear here.',
+                ),
             ];
         }
 
         return [
-            Section::make()
-                ->schema(
-                    $record->licenses
-                        ->sortBy(fn ($license) => $license->type->value)
-                        ->values()
-                        ->map(fn ($license, int $index) => Group::make([
-                            TextEntry::make("license_type_{$index}")
-                                ->state(Str::headline($license->type->value))
-                                ->badge()
-                                ->color($license->type === LicenseType::Dea ? 'danger' : 'info'),
-                            TextEntry::make("license_number_{$index}")
-                                ->label('Number')
-                                ->state($license->number),
-                            TextEntry::make("license_state_{$index}")
-                                ->label('State')
-                                ->state($license->state ?? '—'),
-                            TextEntry::make("license_issued_{$index}")
-                                ->label('Issued')
-                                ->state($license->issued_at?->format('M d, Y') ?? '—'),
-                            TextEntry::make("license_expires_{$index}")
-                                ->label('Expires')
-                                ->state($license->expires_at?->format('M d, Y') ?? '—')
-                                ->color(match (true) {
-                                    $license->expires_at === null => null,
-                                    $license->expires_at->isPast() => 'danger',
-                                    $license->expires_at->lte(now()->addDays(60)) => 'warning',
-                                    default => null,
-                                }),
-                            TextEntry::make("license_status_{$index}")
-                                ->label('Status')
-                                ->state(Str::headline($license->status->value))
-                                ->badge()
-                                ->color(match ($license->status) {
-                                    LicenseStatus::Active => 'success',
-                                    LicenseStatus::Expired => 'danger',
-                                    LicenseStatus::Suspended => 'warning',
-                                    LicenseStatus::Pending => 'gray',
-                                }),
-                        ])->columns(6))
-                        ->all(),
-                ),
+            RepeatableEntry::make('licenses')
+                ->hiddenLabel()
+                ->table([
+                    TableColumn::make('Type'),
+                    TableColumn::make('Number'),
+                    TableColumn::make('State'),
+                    TableColumn::make('Issued'),
+                    TableColumn::make('Expires'),
+                    TableColumn::make('Status'),
+                ])
+                ->schema([
+                    TextEntry::make('type')
+                        ->badge()
+                        ->formatStateUsing(fn (LicenseType $state): string => Str::headline($state->value))
+                        ->color(fn (LicenseType $state): string => $state === LicenseType::Dea ? 'danger' : 'info'),
+                    TextEntry::make('number')
+                        ->placeholder('—'),
+                    TextEntry::make('state')
+                        ->placeholder('—'),
+                    TextEntry::make('issued_at')
+                        ->date('M d, Y')
+                        ->placeholder('—'),
+                    TextEntry::make('expires_at')
+                        ->date('M d, Y')
+                        ->placeholder('—')
+                        ->color(fn ($state): ?string => match (true) {
+                            $state === null => null,
+                            $state->isPast() => 'danger',
+                            $state->lte(today()->addDays(60)) => 'warning',
+                            default => null,
+                        }),
+                    TextEntry::make('status')
+                        ->badge()
+                        ->formatStateUsing(fn (LicenseStatus $state): string => Str::headline($state->value))
+                        ->color(fn (LicenseStatus $state): string => match ($state) {
+                            LicenseStatus::Active => 'success',
+                            LicenseStatus::Expired => 'danger',
+                            LicenseStatus::Suspended => 'warning',
+                            LicenseStatus::Pending => 'gray',
+                        }),
+                ]),
         ];
     }
 
@@ -206,42 +283,53 @@ class ProviderInfolist
     {
         if ($record->locations->isEmpty()) {
             return [
-                TextEntry::make('locations_empty')
-                    ->state('No locations on file.'),
+                self::emptyState(
+                    Heroicon::OutlinedMapPin,
+                    'No locations on file',
+                    'Practice locations for this provider will appear here.',
+                ),
             ];
         }
 
         return [
-            Section::make()
-                ->schema(
-                    $record->locations
-                        ->values()
-                        ->map(fn ($location, int $index) => Group::make([
-                            TextEntry::make("location_address_{$index}")
-                                ->label('Address')
-                                ->state(trim("{$location->address_line1} {$location->address_line2}")),
-                            TextEntry::make("location_city_{$index}")
-                                ->label('City')
-                                ->state("{$location->city}, {$location->state} {$location->zip}"),
-                            TextEntry::make("location_phone_{$index}")
-                                ->label('Phone')
-                                ->state($location->phone ?? '—'),
-                            TextEntry::make("location_fax_{$index}")
-                                ->label('Fax')
-                                ->state($location->fax ?? '—'),
-                            TextEntry::make("location_primary_{$index}")
-                                ->label('Primary')
-                                ->state($location->is_primary ? 'Yes' : 'No')
-                                ->badge()
-                                ->color($location->is_primary ? 'success' : 'gray'),
-                            TextEntry::make("location_accepting_{$index}")
-                                ->label('Accepting new patients')
-                                ->state($location->accepting_new_patients ? 'Yes' : 'No')
-                                ->badge()
-                                ->color($location->accepting_new_patients ? 'info' : 'gray'),
-                        ])->columns(6))
-                        ->all(),
-                ),
+            RepeatableEntry::make('locations')
+                ->hiddenLabel()
+                ->table([
+                    TableColumn::make('Address'),
+                    TableColumn::make('City'),
+                    TableColumn::make('Phone'),
+                    TableColumn::make('Fax'),
+                    TableColumn::make('Primary'),
+                    TableColumn::make('Accepting patients'),
+                ])
+                ->schema([
+                    TextEntry::make('address_line1')
+                        ->label('Address')
+                        ->formatStateUsing(fn (?string $state, $record): string => trim(implode(' ', array_filter([
+                            $record->address_line1,
+                            $record->address_line2,
+                        ]))) ?: '—'),
+                    TextEntry::make('city')
+                        ->label('City')
+                        ->formatStateUsing(fn ($state, $record): string => trim(implode(', ', array_filter([
+                            $record->city,
+                            trim(($record->state ?? '').' '.($record->zip ?? '')),
+                        ]))) ?: '—'),
+                    TextEntry::make('phone')
+                        ->placeholder('—'),
+                    TextEntry::make('fax')
+                        ->placeholder('—'),
+                    TextEntry::make('is_primary')
+                        ->label('Primary')
+                        ->badge()
+                        ->formatStateUsing(fn (bool $state): string => $state ? 'Yes' : 'No')
+                        ->color(fn (bool $state): string => $state ? 'success' : 'gray'),
+                    TextEntry::make('accepting_new_patients')
+                        ->label('Accepting patients')
+                        ->badge()
+                        ->formatStateUsing(fn (bool $state): string => $state ? 'Yes' : 'No')
+                        ->color(fn (bool $state): string => $state ? 'info' : 'gray'),
+                ]),
         ];
     }
 
@@ -252,40 +340,44 @@ class ProviderInfolist
     {
         if ($record->workHistory->isEmpty()) {
             return [
-                TextEntry::make('work_history_empty')
-                    ->state('No education or work history on file.'),
+                self::emptyState(
+                    Heroicon::OutlinedBuildingOffice2,
+                    'No education or work history on file',
+                    'Education, training, and employment records will appear here.',
+                ),
             ];
         }
 
         return [
-            Section::make()
-                ->schema(
-                    $record->workHistory
-                        ->sortBy('from_date')
-                        ->values()
-                        ->map(fn ($entry, int $index) => Group::make([
-                            TextEntry::make("history_type_{$index}")
-                                ->state(Str::headline($entry->type->value))
-                                ->badge()
-                                ->color(match ($entry->type) {
-                                    WorkHistoryType::Education => 'info',
-                                    WorkHistoryType::Training => 'warning',
-                                    WorkHistoryType::Employment => 'success',
-                                }),
-                            TextEntry::make("history_institution_{$index}")
-                                ->label('Institution')
-                                ->state($entry->institution),
-                            TextEntry::make("history_dates_{$index}")
-                                ->label('Dates')
-                                ->state($entry->from_date->format('M Y').' – '.($entry->to_date?->format('M Y') ?? 'Present')),
-                            TextEntry::make("history_notes_{$index}")
-                                ->label('Notes')
-                                ->state($entry->notes ?? '—')
-                                ->limit(60)
-                                ->tooltip($entry->notes),
-                        ])->columns(4))
-                        ->all(),
-                ),
+            RepeatableEntry::make('workHistory')
+                ->hiddenLabel()
+                ->table([
+                    TableColumn::make('Type'),
+                    TableColumn::make('Institution'),
+                    TableColumn::make('Dates'),
+                    TableColumn::make('Notes'),
+                ])
+                ->schema([
+                    TextEntry::make('type')
+                        ->badge()
+                        ->formatStateUsing(fn (WorkHistoryType $state): string => Str::headline($state->value))
+                        ->color(fn (WorkHistoryType $state): string => match ($state) {
+                            WorkHistoryType::Education => 'info',
+                            WorkHistoryType::Training => 'warning',
+                            WorkHistoryType::Employment => 'success',
+                        }),
+                    TextEntry::make('institution')
+                        ->placeholder('—'),
+                    TextEntry::make('from_date')
+                        ->label('Dates')
+                        ->formatStateUsing(fn ($state, $record): string => $record->from_date->format('M Y')
+                            .' – '
+                            .($record->to_date?->format('M Y') ?? 'Present')),
+                    TextEntry::make('notes')
+                        ->placeholder('—')
+                        ->limit(80)
+                        ->tooltip(fn (?string $state): ?string => filled($state) ? $state : null),
+                ]),
         ];
     }
 
@@ -298,40 +390,53 @@ class ProviderInfolist
 
         if ($documents->isEmpty()) {
             return [
-                TextEntry::make('documents_empty')
-                    ->state('No documents on file.'),
+                self::emptyState(
+                    Heroicon::OutlinedDocumentText,
+                    'No documents on file',
+                    'Uploaded credentialing documents will appear here.',
+                ),
             ];
         }
 
         return [
-            Section::make()
-                ->schema(
-                    $documents->map(fn ($document, int $index) => Group::make([
-                        TextEntry::make("document_type_{$index}")
-                            ->state(Str::headline($document->type->value))
-                            ->badge(),
-                        TextEntry::make("document_file_{$index}")
-                            ->label('File')
-                            ->state($document->file_name ?? $document->file)
-                            ->limit(32)
-                            ->tooltip($document->file_name ?? $document->file),
-                        TextEntry::make("document_expires_{$index}")
-                            ->label('Expires')
-                            ->state($document->expires_at?->format('M d, Y') ?? '—'),
-                        TextEntry::make("document_status_{$index}")
-                            ->label('Status')
-                            ->state(Str::headline($document->status->value))
-                            ->badge()
-                            ->color(match ($document->status) {
-                                DocumentStatus::Valid => 'success',
-                                DocumentStatus::Expiring => 'warning',
-                                DocumentStatus::Expired => 'danger',
-                                DocumentStatus::Missing => 'danger',
-                                DocumentStatus::UnderReview => 'info',
-                            }),
-                    ])->columns(4))
-                        ->all(),
-                ),
+            RepeatableEntry::make('documents')
+                ->hiddenLabel()
+                ->state($documents->all())
+                ->table([
+                    TableColumn::make('Type'),
+                    TableColumn::make('File'),
+                    TableColumn::make('Expires'),
+                    TableColumn::make('Status'),
+                ])
+                ->schema([
+                    TextEntry::make('type')
+                        ->badge()
+                        ->formatStateUsing(fn ($state): string => Str::headline($state->value)),
+                    TextEntry::make('file_name')
+                        ->label('File')
+                        ->formatStateUsing(fn ($state, $record): string => $record->file_name ?? $record->file ?? '—')
+                        ->limit(40)
+                        ->tooltip(fn ($state, $record): ?string => $record->file_name ?? $record->file),
+                    TextEntry::make('expires_at')
+                        ->date('M d, Y')
+                        ->placeholder('—')
+                        ->color(fn ($state): ?string => match (true) {
+                            $state === null => null,
+                            $state->isPast() => 'danger',
+                            $state->lte(today()->addDays(60)) => 'warning',
+                            default => null,
+                        }),
+                    TextEntry::make('status')
+                        ->badge()
+                        ->formatStateUsing(fn (DocumentStatus $state): string => Str::headline($state->value))
+                        ->color(fn (DocumentStatus $state): string => match ($state) {
+                            DocumentStatus::Valid => 'success',
+                            DocumentStatus::Expiring => 'warning',
+                            DocumentStatus::Expired => 'danger',
+                            DocumentStatus::Missing => 'danger',
+                            DocumentStatus::UnderReview => 'info',
+                        }),
+                ]),
         ];
     }
 
@@ -344,41 +449,49 @@ class ProviderInfolist
 
         if ($enrollments->isEmpty()) {
             return [
-                TextEntry::make('enrollments_empty')
-                    ->state('No enrollments yet.'),
+                self::emptyState(
+                    Heroicon::OutlinedClipboardDocumentCheck,
+                    'No enrollments yet',
+                    'Payer enrollments for this provider will appear here.',
+                ),
             ];
         }
 
         return [
-            Section::make()
-                ->schema(
-                    $enrollments->map(fn ($enrollment, int $index) => Group::make([
-                        TextEntry::make("enrollment_payer_{$index}")
-                            ->label('Payer')
-                            ->state($enrollment->payer?->name ?? '—'),
-                        TextEntry::make("enrollment_stage_{$index}")
-                            ->label('Stage')
-                            ->state(Str::headline($enrollment->stage->value))
-                            ->badge()
-                            ->color(match ($enrollment->stage) {
-                                EnrollmentStage::Approved => 'success',
-                                EnrollmentStage::Denied => 'danger',
-                                EnrollmentStage::Submitted => 'info',
-                                EnrollmentStage::Verification => 'warning',
-                                EnrollmentStage::Intake => 'gray',
-                            }),
-                        TextEntry::make("enrollment_submitted_{$index}")
-                            ->label('Submitted')
-                            ->state($enrollment->submitted_at?->format('M d, Y') ?? '—'),
-                        TextEntry::make("enrollment_effective_{$index}")
-                            ->label('Effective')
-                            ->state($enrollment->effective_date?->format('M d, Y') ?? '—'),
-                        TextEntry::make("enrollment_reference_{$index}")
-                            ->label('Reference')
-                            ->state($enrollment->reference_no ?? '—'),
-                    ])->columns(5))
-                        ->all(),
-                ),
+            RepeatableEntry::make('enrollments')
+                ->hiddenLabel()
+                ->state($enrollments->all())
+                ->table([
+                    TableColumn::make('Payer'),
+                    TableColumn::make('Stage'),
+                    TableColumn::make('Submitted'),
+                    TableColumn::make('Effective'),
+                    TableColumn::make('Reference'),
+                ])
+                ->schema([
+                    TextEntry::make('payer.name')
+                        ->label('Payer')
+                        ->placeholder('—'),
+                    TextEntry::make('stage')
+                        ->badge()
+                        ->formatStateUsing(fn (EnrollmentStage $state): string => Str::headline($state->value))
+                        ->color(fn (EnrollmentStage $state): string => match ($state) {
+                            EnrollmentStage::Approved => 'success',
+                            EnrollmentStage::Denied => 'danger',
+                            EnrollmentStage::Submitted => 'info',
+                            EnrollmentStage::Verification => 'warning',
+                            EnrollmentStage::Intake => 'gray',
+                        }),
+                    TextEntry::make('submitted_at')
+                        ->date('M d, Y')
+                        ->placeholder('—'),
+                    TextEntry::make('effective_date')
+                        ->date('M d, Y')
+                        ->placeholder('—'),
+                    TextEntry::make('reference_no')
+                        ->label('Reference')
+                        ->placeholder('—'),
+                ]),
         ];
     }
 
@@ -415,20 +528,36 @@ class ProviderInfolist
 
         return [
             Section::make('Notes')
+                ->icon(Heroicon::OutlinedChatBubbleLeftRight)
+                ->description('The ten most recent notes for this provider.')
                 ->schema([
                     TextEntry::make('notes_list')
+                        ->hiddenLabel()
                         ->state($notes->all())
                         ->listWithLineBreaks()
                         ->placeholder('No notes yet.'),
                 ]),
 
             Section::make('Recent activity')
+                ->icon(Heroicon::OutlinedClock)
+                ->description('The ten most recent changes recorded by the audit log.')
                 ->schema([
                     TextEntry::make('activity_list')
+                        ->hiddenLabel()
                         ->state($activity->all())
                         ->listWithLineBreaks()
                         ->placeholder('No activity recorded yet.'),
                 ]),
         ];
+    }
+
+    private static function emptyState(Heroicon $icon, string $title, string $description): View
+    {
+        return View::make('filament.resources.providers.partials.empty-state')
+            ->viewData([
+                'icon' => $icon,
+                'title' => $title,
+                'description' => $description,
+            ]);
     }
 }
