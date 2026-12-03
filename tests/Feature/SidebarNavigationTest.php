@@ -63,9 +63,7 @@ class SidebarNavigationTest extends TestCase
      *
      * @var list<string>
      */
-    private const array ROADMAP_MODULES = [
-        'Reports',
-    ];
+    private const array ROADMAP_MODULES = [];
 
     public function test_every_sidebar_item_is_reachable(): void
     {
@@ -137,7 +135,7 @@ class SidebarNavigationTest extends TestCase
         $this->assertSame($sorted, $positions, 'Sidebar items are not in the documented order.');
     }
 
-    public function test_roadmap_modules_show_coming_soon_badge(): void
+    public function test_no_roadmap_modules_remain(): void
     {
         $user = $this->createUserWithRole();
 
@@ -146,18 +144,21 @@ class SidebarNavigationTest extends TestCase
         $this->assertSame(
             count(self::ROADMAP_MODULES),
             substr_count($html, 'Soon'),
-            'Expected exactly one [Soon] badge per roadmap module in the sidebar.',
+            'Expected one [Soon] badge per remaining roadmap module in the sidebar.',
         );
     }
 
-    public function test_roadmap_module_page_shows_roadmap_message(): void
+    public function test_reports_module_shows_operational_reporting(): void
     {
         $user = $this->createUserWithRole();
 
         $this->actingAs($user)
             ->get('/admin/reports')
             ->assertOk()
-            ->assertSee('This module is in the roadmap.');
+            ->assertSee('Provider pipeline')
+            ->assertSee('Payer turnaround')
+            ->assertSee('Specialist workload')
+            ->assertDontSee('This module is in the roadmap.');
     }
 
     public function test_mvp_module_page_shows_under_construction_message(): void
