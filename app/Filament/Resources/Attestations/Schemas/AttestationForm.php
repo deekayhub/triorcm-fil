@@ -7,6 +7,8 @@ use App\Models\Provider;
 use App\Models\Setting;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
@@ -23,6 +25,7 @@ class AttestationForm
                 Section::make('Attestation Details')
                     ->description('The status is calculated automatically from the due date.')
                     ->columns(2)
+                    ->columnSpanFull()
                     ->schema([
                         Select::make('provider_id')
                             ->label('Provider')
@@ -70,6 +73,15 @@ class AttestationForm
                             ->searchable()
                             ->preload()
                             ->placeholder('Not recorded'),
+
+                        TextInput::make('profile')
+                            ->label('Profile')
+                            ->maxLength(255),
+
+                        Textarea::make('notes')
+                            ->label('Notes')
+                            ->rows(3)
+                            ->columnSpanFull(),
                     ]),
             ]);
     }

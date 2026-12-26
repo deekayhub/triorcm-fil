@@ -36,6 +36,8 @@ class AttestationSeeder extends Seeder
                 'attested_at' => $attestedAt?->format('Y-m-d'),
                 'due_at' => $dueAt->format('Y-m-d'),
                 'attested_by' => $attestedAt !== null ? $userIds->random() : null,
+                'notes' => fake()->sentence(),
+                'profile' => fake()->word(),
             ]);
 
             $provider->update([

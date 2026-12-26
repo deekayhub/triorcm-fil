@@ -17,6 +17,8 @@ use Spatie\Activitylog\Traits\LogsActivity;
     'due_at',
     'attested_by',
     'status',
+    'notes',
+    'profile',
 ])]
 class Attestation extends Model
 {
@@ -28,7 +30,7 @@ class Attestation extends Model
      *
      * @var list<string>
      */
-    protected array $logAttributes = ['provider_id', 'attested_at', 'due_at', 'status', 'attested_by'];
+    protected array $logAttributes = ['provider_id', 'attested_at', 'due_at', 'status', 'attested_by', 'notes', 'profile'];
 
     public function getActivitylogOptions(): LogOptions
     {

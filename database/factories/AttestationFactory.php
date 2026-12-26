@@ -32,6 +32,8 @@ class AttestationFactory extends Factory
             'attested_by' => $attested
                 ? User::query()->inRandomOrder()->value('id')
                 : null,
+            'notes' => fake()->sentence(),
+            'profile' => fake()->word(),
         ];
     }
 }

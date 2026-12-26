@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Attestations\Tables;
 
 use App\Enums\AttestationStatus;
 use App\Filament\Resources\Attestations\Actions\MarkAttestedAction;
+use App\Filament\Resources\Attestations\Exports\AttestationExporter;
 use App\Filament\Resources\Providers\ProviderResource;
 use App\Models\Attestation;
 use App\Models\Provider;
@@ -11,6 +12,8 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ExportAction;
+use Filament\Actions\Exports\Enums\ExportFormat;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -60,6 +63,18 @@ class AttestationsTable
                     ->limit(20)
                     ->tooltip(fn (?string $state): ?string => $state),
 
+                TextColumn::make('profile')
+                    ->label('Profile')
+                    ->limit(30)
+                    ->tooltip(fn (?string $state): ?string => $state)
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                TextColumn::make('notes')
+                    ->label('Notes')
+                    ->limit(40)
+                    ->tooltip(fn (?string $state): ?string => $state)
+                    ->toggleable(isToggledHiddenByDefault: true),
+
                 TextColumn::make('created_at')
                     ->label('Created')
                     ->dateTime('M d, Y H:i')
@@ -84,6 +99,18 @@ class AttestationsTable
                 DeleteAction::make(),
             ])
             ->toolbarActions([
+                ExportAction::make()
+                    ->label('Export XLSX')
+                    ->exporter(AttestationExporter::class)
+                    ->formats([ExportFormat::Xlsx])
+                    ->modifyQueryUsing(function (Builder $query): Builder {
+                        activity()
+                            ->causedBy(auth()->user())
+                            ->log('exported attestations XLSX ('.$query->toBase()->getCountForPagination().' rows)');
+
+                        return $query;
+                    }),
+
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                 ]),
