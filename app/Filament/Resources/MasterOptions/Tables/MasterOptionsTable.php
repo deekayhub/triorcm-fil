@@ -39,11 +39,6 @@ class MasterOptionsTable
                     ->searchable()
                     ->sortable(),
 
-                TextColumn::make('sort_order')
-                    ->label('Sort order')
-                    ->numeric()
-                    ->sortable(),
-
                 IconColumn::make('is_active')
                     ->label('Active')
                     ->boolean(),

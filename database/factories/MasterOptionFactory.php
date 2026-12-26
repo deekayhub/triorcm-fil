@@ -26,7 +26,6 @@ class MasterOptionFactory extends Factory
             'group' => fake()->randomElement(MasterOptionGroup::cases())->value,
             'name' => Str::title($name),
             'value' => $value,
-            'sort_order' => fake()->numberBetween(0, 100),
             'is_active' => true,
         ];
     }

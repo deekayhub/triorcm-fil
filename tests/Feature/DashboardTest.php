@@ -58,6 +58,7 @@ class DashboardTest extends TestCase
             ->assertSee('Enrollment pipeline')
             ->assertSee('Enrollment volume')
             ->assertSee('Open task workload')
+            ->assertSee('Attestation status')
             ->assertSee('Documents requiring attention')
             ->assertSee('Tasks needing attention');
     }

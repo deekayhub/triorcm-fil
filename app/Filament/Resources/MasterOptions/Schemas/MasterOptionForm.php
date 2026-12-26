@@ -26,14 +26,6 @@ class MasterOptionForm
                             ->options(MasterOptionGroup::options())
                             ->required(),
 
-                        TextInput::make('sort_order')
-                            ->label('Sort order')
-                            ->numeric()
-                            ->integer()
-                            ->minValue(0)
-                            ->default(0)
-                            ->required(),
-
                         TextInput::make('name')
                             ->label('Label')
                             ->required()

@@ -44,7 +44,11 @@ class MasterOptionResourceTest extends TestCase
             ->assertSee('Master Options')
             ->assertSee('License & ID Types')
             ->assertSee('Document Types')
-            ->assertSee('Specialties');
+            ->assertSee('Specialties')
+            ->assertSee('Payer Types')
+            ->assertSee('Practice Types')
+            ->assertSee('Report Types')
+            ->assertSee('Task Priorities');
 
         Livewire::test(ListMasterOptions::class)
             ->filterTable('group', MasterOptionGroup::LicenseType->value)
@@ -70,7 +74,6 @@ class MasterOptionResourceTest extends TestCase
                 'group' => MasterOptionGroup::LicenseType->value,
                 'name' => 'Custom ID',
                 'value' => 'custom_id',
-                'sort_order' => 50,
                 'is_active' => true,
             ])
             ->call('create')
@@ -91,7 +94,6 @@ class MasterOptionResourceTest extends TestCase
                 'group' => MasterOptionGroup::DocumentType->value,
                 'name' => 'Custom Document',
                 'value' => 'custom_document',
-                'sort_order' => 50,
                 'is_active' => true,
             ])
             ->call('create')
@@ -111,7 +113,6 @@ class MasterOptionResourceTest extends TestCase
                 'group' => MasterOptionGroup::Specialty->value,
                 'name' => 'Pain Medicine',
                 'value' => 'Pain Medicine',
-                'sort_order' => 99,
                 'is_active' => true,
             ])
             ->call('create')

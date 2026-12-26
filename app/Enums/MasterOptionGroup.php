@@ -17,6 +17,14 @@ enum MasterOptionGroup: string implements HasLabel
 
     case Specialty = 'specialty';
 
+    case PayerType = 'payer_type';
+
+    case PracticeType = 'practice_type';
+
+    case ReportType = 'report_type';
+
+    case TaskPriority = 'task_priority';
+
     public function getLabel(): string
     {
         return match ($this) {
@@ -24,6 +32,10 @@ enum MasterOptionGroup: string implements HasLabel
             self::WorkHistoryType => 'Education & Work History Types',
             self::DocumentType => 'Document Types',
             self::Specialty => 'Specialties',
+            self::PayerType => 'Payer Types',
+            self::PracticeType => 'Practice Types',
+            self::ReportType => 'Report Types',
+            self::TaskPriority => 'Task Priorities',
         };
     }
 

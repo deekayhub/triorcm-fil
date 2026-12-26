@@ -13,7 +13,6 @@ use Illuminate\Support\Str;
     'group',
     'name',
     'value',
-    'sort_order',
     'is_active',
 ])]
 class MasterOption extends Model
@@ -29,7 +28,6 @@ class MasterOption extends Model
     protected function casts(): array
     {
         return [
-            'sort_order' => 'integer',
             'is_active' => 'boolean',
         ];
     }
@@ -83,6 +81,33 @@ class MasterOption extends Model
                 'Emergency Medicine' => 'Emergency Medicine',
                 'Geriatrics' => 'Geriatrics',
             ],
+            MasterOptionGroup::PayerType->value => [
+                'commercial' => 'Commercial',
+                'medicare' => 'Medicare',
+                'medicaid' => 'Medicaid',
+                'marketplace' => 'Marketplace',
+                'other' => 'Other',
+            ],
+            MasterOptionGroup::PracticeType->value => [
+                'solo' => 'Solo',
+                'group' => 'Group',
+                'hospital' => 'Hospital',
+            ],
+            MasterOptionGroup::ReportType->value => [
+                'provider_pipeline' => 'Provider pipeline',
+                'enrollment_pipeline' => 'Enrollment pipeline',
+                'payer_turnaround' => 'Payer turnaround',
+                'approval_rate' => 'Approval rate',
+                'expiring_documents' => 'Expiring documents',
+                'attestation_compliance' => 'Attestation compliance',
+                'specialist_workload' => 'Specialist workload',
+            ],
+            MasterOptionGroup::TaskPriority->value => [
+                'low' => 'Low',
+                'medium' => 'Medium',
+                'high' => 'High',
+                'urgent' => 'Urgent',
+            ],
         ];
     }
 
@@ -98,7 +123,6 @@ class MasterOption extends Model
         return static::query()
             ->where('group', $groupValue)
             ->where('is_active', true)
-            ->orderBy('sort_order')
             ->orderBy('name')
             ->pluck('name', 'value')
             ->all();
@@ -115,7 +139,6 @@ class MasterOption extends Model
 
         return static::query()
             ->where('group', $groupValue)
-            ->orderBy('sort_order')
             ->orderBy('name')
             ->pluck('name', 'value')
             ->all();
