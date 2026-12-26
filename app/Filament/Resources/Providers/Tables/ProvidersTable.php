@@ -2,15 +2,11 @@
 
 namespace App\Filament\Resources\Providers\Tables;
 
-use App\Enums\DocumentStatus;
-use App\Enums\DocumentType;
 use App\Enums\ProviderStatus;
 use App\Filament\Resources\Providers\Actions\MarkAttestedAction;
 use App\Filament\Resources\Providers\ProviderResource;
-use App\Models\Document;
 use App\Models\Provider;
 use App\Models\ProviderLicense;
-use App\Models\Setting;
 use App\Models\User;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
@@ -63,31 +59,6 @@ class ProvidersTable
                         ProviderStatus::Pending => 'warning',
                         ProviderStatus::Inactive => 'gray',
                     }),
-                TextColumn::make('attestation_due_at')
-                    ->label('Attestation due')
-                    ->date('M d, Y')
-                    ->placeholder('Not set')
-                    ->color(fn (Provider $record): ?string => match (true) {
-                        $record->attestation_due_at === null => null,
-                        $record->attestation_due_at->isPast() => 'danger',
-                        $record->attestation_due_at->lte(now()->addDays(30)) => 'warning',
-                        default => 'success',
-                    }),
-                TextColumn::make('documents_complete')
-                    ->label('Docs complete')
-                    ->badge()
-                    ->suffix('%')
-                    ->getStateUsing(fn (Provider $record): int => self::documentsCompletePercent($record))
-                    ->color(fn (int $state): string => match (true) {
-                        $state >= 80 => 'success',
-                        $state >= 50 => 'warning',
-                        default => 'danger',
-                    }),
-                TextColumn::make('assignedUser.name')
-                    ->label('Specialist')
-                    ->placeholder('Unassigned')
-                    ->limit(16)
-                    ->tooltip(fn (?string $state): ?string => $state),
             ])
             ->filters([
                 SelectFilter::make('status')
@@ -167,24 +138,6 @@ class ProvidersTable
                     DeleteBulkAction::make(),
                 ]),
             ]);
-    }
-
-    /**
-     * Percentage of required document types the provider has on file.
-     */
-    private static function documentsCompletePercent(Provider $record): int
-    {
-        $required = Setting::get('documents.required_types')
-            ?? array_column(DocumentType::cases(), 'value');
-
-        $present = $record->documents
-            ->filter(fn (Document $document): bool => $document->status !== DocumentStatus::Missing
-                && in_array($document->type->value, $required, true))
-            ->pluck('type')
-            ->unique()
-            ->count();
-
-        return (int) round($present / max(count($required), 1) * 100);
     }
 
     private static function assignSpecialistBulkAction(): BulkAction

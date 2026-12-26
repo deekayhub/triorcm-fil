@@ -28,6 +28,8 @@ use Spatie\Activitylog\Traits\LogsActivity;
     'ssn_last4',
     'npi',
     'caqh_id',
+    'caqh_username',
+    'caqh_password',
     'primary_email',
     'phone',
     'status',
@@ -82,6 +84,7 @@ class Provider extends Model
         return [
             'date_of_birth' => 'encrypted',
             'ssn_last4' => 'encrypted',
+            'caqh_password' => 'encrypted',
             'gender' => Gender::class,
             'status' => ProviderStatus::class,
             'board_certified' => 'boolean',

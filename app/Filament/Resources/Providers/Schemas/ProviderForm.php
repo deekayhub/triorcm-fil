@@ -75,6 +75,17 @@ class ProviderForm
                 TextInput::make('caqh_id')
                     ->label('CAQH ID')
                     ->maxLength(255),
+                TextInput::make('caqh_username')
+                    ->label('CAQH username')
+                    ->maxLength(255),
+                TextInput::make('caqh_password')
+                    ->label('CAQH password')
+                    ->password()
+                    ->revealable()
+                    ->helperText('Stored encrypted. Leave blank to keep the existing password.')
+                    ->maxLength(255)
+                    ->formatStateUsing(fn (): string => '')
+                    ->dehydrated(fn (?string $state): bool => filled($state)),
                 TextInput::make('primary_email')
                     ->label('Primary email')
                     ->email()

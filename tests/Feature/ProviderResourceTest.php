@@ -25,6 +25,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -79,9 +80,14 @@ class ProviderResourceTest extends TestCase
         $this->actingAs($user)
             ->get('/admin/providers')
             ->assertOk()
-            ->assertSee('Zora Hale')
-            ->assertSee('Docs complete')
-            ->assertSee('Attestation due');
+            ->assertSee('Zora Hale');
+
+        Livewire::test(ListProviders::class)
+            ->assertTableColumnExists('full_name')
+            ->assertTableColumnExists('status')
+            ->assertTableColumnDoesNotExist('attestation_due_at')
+            ->assertTableColumnDoesNotExist('documents_complete')
+            ->assertTableColumnDoesNotExist('assignedUser.name');
     }
 
     public function test_provider_table_lists_every_record_with_default_filters(): void
@@ -134,6 +140,8 @@ class ProviderResourceTest extends TestCase
                 'date_of_birth' => '1815-12-10',
                 'ssn_last4' => '4321',
                 'npi' => '1234567890',
+                'caqh_username' => 'ada.caqh',
+                'caqh_password' => 'CaqhSecret!2026',
                 'primary_email' => 'ada@example.com',
                 'phone' => '555-0100',
                 'status' => ProviderStatus::Active->value,
@@ -151,11 +159,88 @@ class ProviderResourceTest extends TestCase
         $this->assertSame('Ada', $provider->first_name);
         $this->assertSame(ProviderStatus::Active, $provider->status);
         $this->assertSame($practice->id, $provider->practice_id);
+        $this->assertSame('ada.caqh', $provider->caqh_username);
+        $this->assertSame('CaqhSecret!2026', $provider->caqh_password);
 
         $raw = DB::table('providers')->where('id', $provider->id)->first();
 
         $this->assertNotSame('1815-12-10', $raw->date_of_birth, 'DOB must be encrypted at rest.');
         $this->assertNotSame('4321', $raw->ssn_last4, 'SSN last 4 must be encrypted at rest.');
+        $this->assertSame('ada.caqh', $raw->caqh_username);
+        $this->assertNotSame('CaqhSecret!2026', $raw->caqh_password, 'CAQH password must be encrypted at rest.');
+    }
+
+    public function test_caqh_password_is_never_exposed_in_provider_view_csv_or_audit_log(): void
+    {
+        $user = $this->createUserWithRole();
+        $practice = Practice::factory()->create();
+
+        $this->actingAs($user);
+
+        Livewire::test(CreateProvider::class)
+            ->fillForm([
+                'first_name' => 'Zora',
+                'last_name' => 'Hale',
+                'date_of_birth' => '1985-12-10',
+                'ssn_last4' => '4321',
+                'npi' => '9876543210',
+                'caqh_username' => 'caqh.user',
+                'caqh_password' => 'SuperSecretCaqh!99',
+                'primary_email' => 'zora@example.com',
+                'phone' => '555-0100',
+                'status' => ProviderStatus::Active->value,
+                'practice_id' => $practice->id,
+                'licenses' => [],
+                'locations' => [],
+                'workHistory' => [],
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $provider = Provider::query()->where('npi', '9876543210')->firstOrFail();
+
+        Livewire::test(ViewProvider::class, ['record' => $provider->getKey()])
+            ->assertSee('CAQH username')
+            ->assertSee('caqh.user')
+            ->assertDontSee('SuperSecretCaqh!99');
+
+        $csv = ProviderCsv::toCsv([$provider]);
+
+        $this->assertStringContainsString('caqh_username', $csv);
+        $this->assertStringContainsString('caqh.user', $csv);
+        $this->assertStringNotContainsString('caqh_password', $csv);
+        $this->assertStringNotContainsString('SuperSecretCaqh!99', $csv);
+
+        $loggedProperties = Activity::query()
+            ->where('subject_type', Provider::class)
+            ->where('subject_id', $provider->id)
+            ->get()
+            ->map(fn (Activity $activity): string => (string) json_encode($activity->properties))
+            ->implode(' ');
+
+        $this->assertStringContainsString('Zora', $loggedProperties);
+        $this->assertStringNotContainsString('SuperSecretCaqh!99', $loggedProperties);
+    }
+
+    public function test_editing_a_provider_keeps_caqh_password_when_left_blank(): void
+    {
+        $user = $this->createUserWithRole();
+        $provider = Provider::factory()->create([
+            'caqh_password' => 'OriginalCaqh!Secret',
+        ]);
+
+        $this->actingAs($user);
+
+        Livewire::test(EditProvider::class, ['record' => $provider->getKey()])
+            ->assertFormSet(['caqh_password' => ''])
+            ->fillForm(['first_name' => 'Updated'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $provider->refresh();
+
+        $this->assertSame('Updated', $provider->first_name);
+        $this->assertSame('OriginalCaqh!Secret', $provider->caqh_password);
     }
 
     public function test_editing_a_provider_saves_changes(): void

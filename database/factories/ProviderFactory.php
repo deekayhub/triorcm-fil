@@ -33,6 +33,8 @@ class ProviderFactory extends Factory
             'ssn_last4' => fake()->numerify('####'),
             'npi' => fake()->unique()->numerify('##########'),
             'caqh_id' => fake()->optional(0.6)->numerify('##########'),
+            'caqh_username' => fake()->optional(0.6)->userName(),
+            'caqh_password' => fake()->optional(0.6)->password(),
             'primary_email' => fake()->unique()->safeEmail(),
             'phone' => fake()->numerify('(###) ###-####'),
             'status' => fake()->randomElement([

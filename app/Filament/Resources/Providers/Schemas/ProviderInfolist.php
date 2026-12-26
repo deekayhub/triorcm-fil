@@ -114,6 +114,10 @@ class ProviderInfolist
                         ->label('CAQH ID')
                         ->copyable()
                         ->placeholder('—'),
+                    TextEntry::make('caqh_username')
+                        ->label('CAQH username')
+                        ->copyable()
+                        ->placeholder('—'),
                     TextEntry::make('ssn_last4')
                         ->label('SSN (last 4)'),
                     TextEntry::make('status')
