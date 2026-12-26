@@ -6,7 +6,6 @@ use App\Enums\EnrollmentStage;
 use App\Models\Enrollment;
 use App\Models\Payer;
 use App\Models\Provider;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -35,9 +34,6 @@ class EnrollmentFactory extends Factory
         return array_merge($this->stageAttributes($stage), [
             'provider_id' => Provider::factory(),
             'payer_id' => Payer::factory(),
-            'assigned_user_id' => fake()->boolean(75)
-                ? User::query()->inRandomOrder()->value('id')
-                : null,
             'notes' => fake()->optional(0.4)->sentence(),
         ]);
     }
@@ -66,14 +62,17 @@ class EnrollmentFactory extends Factory
             : null;
 
         return [
-            'stage' => $stage,
+            'status' => $stage,
             'submitted_at' => $submittedAt?->format('Y-m-d'),
             'approved_at' => $approvedAt?->format('Y-m-d'),
             'effective_date' => $approvedAt !== null
                 ? fake()->dateTimeBetween($approvedAt, '+60 days')->format('Y-m-d')
                 : null,
-            'reference_no' => $submittedAt !== null
-                ? fake()->numerify('REF########')
+            're_credentialing_date' => in_array($stage, [EnrollmentStage::Approved, EnrollmentStage::Denied], true)
+                ? fake()->dateTimeBetween('+30 days', '+365 days')->format('Y-m-d')
+                : null,
+            'tracking_number' => $submittedAt !== null
+                ? fake()->numerify('TRK########')
                 : null,
         ];
     }

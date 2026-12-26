@@ -109,8 +109,8 @@ class TasksTable
         }
 
         if ($related instanceof Enrollment) {
-            return $related->reference_no
-                ? "Enrollment {$related->reference_no}"
+            return $related->tracking_number
+                ? "Enrollment {$related->tracking_number}"
                 : "Enrollment #{$related->id}";
         }
 

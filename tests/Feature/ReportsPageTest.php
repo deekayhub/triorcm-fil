@@ -75,13 +75,13 @@ class ReportsPageTest extends TestCase
         $provider = Provider::factory()->create();
 
         Enrollment::factory()->for($provider)->for($payer)->create([
-            'stage' => EnrollmentStage::Approved,
+            'status' => EnrollmentStage::Approved,
             'submitted_at' => '2026-01-01',
             'approved_at' => '2026-01-11',
         ]);
 
         Enrollment::factory()->for($provider)->for($payer)->create([
-            'stage' => EnrollmentStage::Approved,
+            'status' => EnrollmentStage::Approved,
             'submitted_at' => '2026-02-01',
             'approved_at' => '2026-02-21',
         ]);
@@ -104,11 +104,11 @@ class ReportsPageTest extends TestCase
         $provider = Provider::factory()->create();
 
         Enrollment::factory()->for($provider)->for($payer)->count(2)->create([
-            'stage' => EnrollmentStage::Approved,
+            'status' => EnrollmentStage::Approved,
         ]);
 
         Enrollment::factory()->for($provider)->for($payer)->create([
-            'stage' => EnrollmentStage::Denied,
+            'status' => EnrollmentStage::Denied,
         ]);
 
         $component = Livewire::test(Reports::class)
@@ -157,11 +157,11 @@ class ReportsPageTest extends TestCase
         $provider = Provider::factory()->create();
 
         Enrollment::factory()->for($provider)->for($aetna)->create([
-            'stage' => EnrollmentStage::Approved,
+            'status' => EnrollmentStage::Approved,
         ]);
 
         Enrollment::factory()->for($provider)->for($cigna)->create([
-            'stage' => EnrollmentStage::Approved,
+            'status' => EnrollmentStage::Approved,
         ]);
 
         $component = Livewire::test(Reports::class)
@@ -181,7 +181,7 @@ class ReportsPageTest extends TestCase
         $provider = Provider::factory()->create();
 
         Enrollment::factory()->for($provider)->for($payer)->create([
-            'stage' => EnrollmentStage::Approved,
+            'status' => EnrollmentStage::Approved,
             'submitted_at' => '2026-01-01',
             'approved_at' => '2026-01-08',
         ]);
@@ -208,8 +208,7 @@ class ReportsPageTest extends TestCase
         ]);
 
         Enrollment::factory()->for($provider)->for($payer)->create([
-            'stage' => EnrollmentStage::Approved,
-            'assigned_user_id' => $specialist->id,
+            'status' => EnrollmentStage::Approved,
             'submitted_at' => today()->subDays(10),
             'approved_at' => today()->subDays(5),
         ]);
@@ -238,7 +237,7 @@ class ReportsPageTest extends TestCase
         $provider = Provider::factory()->create();
 
         Enrollment::factory()->for($provider)->for($payer)->create([
-            'stage' => EnrollmentStage::Approved,
+            'status' => EnrollmentStage::Approved,
             'submitted_at' => '2026-01-01',
             'approved_at' => '2026-01-04',
         ]);

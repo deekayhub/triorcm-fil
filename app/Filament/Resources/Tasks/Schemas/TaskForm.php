@@ -43,13 +43,13 @@ class TaskForm
                                     ->searchColumns(['first_name', 'last_name', 'npi']),
                                 Type::make(Enrollment::class)
                                     ->label('Enrollment')
-                                    ->titleAttribute('reference_no')
+                                    ->titleAttribute('tracking_number')
                                     ->getOptionLabelFromRecordUsing(
-                                        fn (Enrollment $record): string => $record->reference_no
-                                            ? "Enrollment {$record->reference_no}"
+                                        fn (Enrollment $record): string => $record->tracking_number
+                                            ? "Enrollment {$record->tracking_number}"
                                             : "Enrollment #{$record->id}"
                                     )
-                                    ->searchColumns(['reference_no']),
+                                    ->searchColumns(['tracking_number']),
                             ])
                             ->searchable()
                             ->preload()

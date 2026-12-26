@@ -55,7 +55,6 @@ class DashboardTest extends TestCase
         $this->actingAs($user)
             ->get('/admin')
             ->assertOk()
-            ->assertSee('Credentialing at a glance')
             ->assertSee('Sign-in activity')
             ->assertSee('Enrollment pipeline')
             ->assertSee('Enrollment volume')
@@ -88,10 +87,10 @@ class DashboardTest extends TestCase
             'practice_id' => $practice->id,
         ]);
 
-        Enrollment::factory()->for($activeProviders->first())->for($payer)->create(['stage' => EnrollmentStage::Intake]);
-        Enrollment::factory()->for($activeProviders->last())->for($payer)->create(['stage' => EnrollmentStage::Intake]);
-        Enrollment::factory()->for($pendingProvider)->for($payer)->create(['stage' => EnrollmentStage::Submitted]);
-        Enrollment::factory()->for($activeProviders->first())->for($payer)->create(['stage' => EnrollmentStage::Approved]);
+        Enrollment::factory()->for($activeProviders->first())->for($payer)->create(['status' => EnrollmentStage::Intake]);
+        Enrollment::factory()->for($activeProviders->last())->for($payer)->create(['status' => EnrollmentStage::Intake]);
+        Enrollment::factory()->for($pendingProvider)->for($payer)->create(['status' => EnrollmentStage::Submitted]);
+        Enrollment::factory()->for($activeProviders->first())->for($payer)->create(['status' => EnrollmentStage::Approved]);
 
         Document::factory()->for($activeProviders->first())->expiring()->count(2)->create();
         Document::factory()->for($activeProviders->first())->expired()->create();
@@ -170,12 +169,12 @@ class DashboardTest extends TestCase
         $provider = Provider::factory()->create();
         $payer = Payer::factory()->create();
 
-        Enrollment::factory()->for($provider)->for($payer)->count(2)->create(['stage' => EnrollmentStage::Intake]);
-        Enrollment::factory()->for($provider)->for($payer)->create(['stage' => EnrollmentStage::Submitted]);
-        Enrollment::factory()->for($provider)->for($payer)->create(['stage' => EnrollmentStage::Approved]);
+        Enrollment::factory()->for($provider)->for($payer)->count(2)->create(['status' => EnrollmentStage::Intake]);
+        Enrollment::factory()->for($provider)->for($payer)->create(['status' => EnrollmentStage::Submitted]);
+        Enrollment::factory()->for($provider)->for($payer)->create(['status' => EnrollmentStage::Approved]);
 
         Livewire::test(EnrollmentPipelineChart::class)
-            ->assertSee('Enrollments by stage. Intake: 2, Verification: 0, Submitted: 1, Approved: 1, Denied: 0.');
+            ->assertSee('Enrollments by status. Intake: 2, Verification: 0, Submitted: 1, Approved: 1, Denied: 0.');
     }
 
     public function test_priority_tasks_widget_lists_only_open_work_in_due_date_order(): void

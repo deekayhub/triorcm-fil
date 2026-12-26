@@ -45,22 +45,17 @@ class EnrollmentsRelationManager extends RelationManager
                             ->preload()
                             ->required(),
 
-                        Select::make('stage')
+                        Select::make('status')
                             ->options(EnrollmentStage::class)
                             ->default(EnrollmentStage::Intake->value)
-                            ->required(),
+                            ->required()
+                            ->helperText('The current status of the payer enrollment process.'),
 
-                        Select::make('assigned_user_id')
-                            ->label('Assigned specialist')
-                            ->relationship('assignedUser', 'name')
-                            ->searchable()
-                            ->preload()
-                            ->placeholder('Unassigned'),
-
-                        TextInput::make('reference_no')
-                            ->label('Reference number')
+                        TextInput::make('tracking_number')
+                            ->label('Tracking number')
                             ->maxLength(255)
-                            ->placeholder('e.g. REF12345678'),
+                            ->placeholder('e.g. TRK12345678')
+                            ->helperText('The payer’s tracking or confirmation number.'),
                     ]),
 
                 Section::make('Key dates')
@@ -77,6 +72,10 @@ class EnrollmentsRelationManager extends RelationManager
 
                         DatePicker::make('effective_date')
                             ->label('Effective date'),
+
+                        DatePicker::make('re_credentialing_date')
+                            ->label('Re-credentialing date')
+                            ->helperText('When the provider must re-credential with this payer.'),
                     ]),
 
                 Section::make('Notes')
@@ -93,8 +92,13 @@ class EnrollmentsRelationManager extends RelationManager
     {
         return $table
             ->defaultSort('created_at', 'desc')
-            ->recordTitleAttribute('reference_no')
+            ->recordTitleAttribute('tracking_number')
             ->columns([
+                TextColumn::make('provider_id')
+                    ->label('Provider ID')
+                    ->searchable()
+                    ->sortable(),
+
                 TextColumn::make('provider.full_name')
                     ->label('Provider')
                     ->weight('medium')
@@ -107,12 +111,12 @@ class EnrollmentsRelationManager extends RelationManager
                             ->orWhere('last_name', 'like', "%{$search}%")
                             ->orWhere('npi', 'like', "%{$search}%"))),
 
-                TextColumn::make('stage')
+                TextColumn::make('status')
                     ->badge()
                     ->sortable(),
 
-                TextColumn::make('reference_no')
-                    ->label('Reference no')
+                TextColumn::make('tracking_number')
+                    ->label('Tracking number')
                     ->searchable()
                     ->copyable()
                     ->placeholder('—')
@@ -137,22 +141,16 @@ class EnrollmentsRelationManager extends RelationManager
                     ->placeholder('—')
                     ->sortable(),
 
-                TextColumn::make('assignedUser.name')
-                    ->label('Assigned to')
-                    ->placeholder('Unassigned')
-                    ->limit(16)
-                    ->tooltip(fn (?string $state): ?string => $state),
+                TextColumn::make('re_credentialing_date')
+                    ->label('Re-credentialing')
+                    ->date('M d, Y')
+                    ->placeholder('—')
+                    ->sortable(),
             ])
             ->filters([
-                SelectFilter::make('stage')
-                    ->label('Stage')
+                SelectFilter::make('status')
+                    ->label('Status')
                     ->options(EnrollmentStage::options()),
-
-                SelectFilter::make('assigned_user_id')
-                    ->label('Assigned specialist')
-                    ->relationship('assignedUser', 'name')
-                    ->searchable()
-                    ->preload(),
             ])
             ->headerActions([
                 CreateAction::make(),

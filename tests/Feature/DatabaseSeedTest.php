@@ -74,10 +74,10 @@ class DatabaseSeedTest extends TestCase
         );
 
         // All five enrollment stages are represented.
-        $stageCounts = Enrollment::query()->selectRaw('stage, count(*) c')->groupBy('stage')->pluck('c', 'stage');
+        $statusCounts = Enrollment::query()->selectRaw('status, count(*) c')->groupBy('status')->pluck('c', 'status');
 
-        foreach (EnrollmentStage::cases() as $stage) {
-            $this->assertGreaterThan(0, $stageCounts[$stage->value] ?? 0, "No enrollments in stage [{$stage->value}].");
+        foreach (EnrollmentStage::cases() as $status) {
+            $this->assertGreaterThan(0, $statusCounts[$status->value] ?? 0, "No enrollments in status [{$status->value}].");
         }
     }
 

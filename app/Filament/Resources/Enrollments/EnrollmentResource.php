@@ -53,7 +53,7 @@ class EnrollmentResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->with(['provider', 'payer', 'assignedUser']);
+        return parent::getEloquentQuery()->with(['provider', 'payer']);
     }
 
     public static function getRecordTitle(?Model $record): string|Htmlable|null

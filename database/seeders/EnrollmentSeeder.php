@@ -6,7 +6,6 @@ use App\Enums\EnrollmentStage;
 use App\Models\Enrollment;
 use App\Models\Payer;
 use App\Models\Provider;
-use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class EnrollmentSeeder extends Seeder
@@ -18,7 +17,6 @@ class EnrollmentSeeder extends Seeder
     {
         $providerIds = Provider::query()->pluck('id');
         $payerIds = Payer::query()->pluck('id');
-        $userIds = User::query()->pluck('id');
 
         $stagePattern = [
             EnrollmentStage::Intake,
@@ -37,7 +35,6 @@ class EnrollmentSeeder extends Seeder
                 ->create([
                     'provider_id' => $providerIds[$i % $providerIds->count()],
                     'payer_id' => $payerIds->random(),
-                    'assigned_user_id' => fake()->boolean(75) ? $userIds->random() : null,
                 ]);
         }
     }

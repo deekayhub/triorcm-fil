@@ -480,16 +480,17 @@ class ProviderInfolist
                 ->state($enrollments->all())
                 ->table([
                     TableColumn::make('Payer'),
-                    TableColumn::make('Stage'),
+                    TableColumn::make('Status'),
                     TableColumn::make('Submitted'),
                     TableColumn::make('Effective'),
-                    TableColumn::make('Reference'),
+                    TableColumn::make('Re-credentialing'),
+                    TableColumn::make('Tracking'),
                 ])
                 ->schema([
                     TextEntry::make('payer.name')
                         ->label('Payer')
                         ->placeholder('—'),
-                    TextEntry::make('stage')
+                    TextEntry::make('status')
                         ->badge()
                         ->formatStateUsing(fn (EnrollmentStage $state): string => Str::headline($state->value))
                         ->color(fn (EnrollmentStage $state): string => match ($state) {
@@ -505,8 +506,12 @@ class ProviderInfolist
                     TextEntry::make('effective_date')
                         ->date('M d, Y')
                         ->placeholder('—'),
-                    TextEntry::make('reference_no')
-                        ->label('Reference')
+                    TextEntry::make('re_credentialing_date')
+                        ->label('Re-credentialing')
+                        ->date('M d, Y')
+                        ->placeholder('—'),
+                    TextEntry::make('tracking_number')
+                        ->label('Tracking')
                         ->placeholder('—'),
                 ]),
         ];

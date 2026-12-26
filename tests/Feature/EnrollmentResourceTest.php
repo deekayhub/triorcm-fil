@@ -33,7 +33,6 @@ class EnrollmentResourceTest extends TestCase
     public function test_edit_page_renders_the_enrollment_form_with_existing_values(): void
     {
         $user = $this->createUserWithRole();
-        $specialist = User::factory()->create(['name' => 'Sam Specialist']);
 
         $provider = Provider::factory()->create([
             'first_name' => 'Zora',
@@ -49,8 +48,8 @@ class EnrollmentResourceTest extends TestCase
             ->for($payer, 'payer')
             ->forStage(EnrollmentStage::Submitted)
             ->create([
-                'assigned_user_id' => $specialist->id,
-                'reference_no' => 'REF-12345',
+                'tracking_number' => 'TRK-12345',
+                're_credentialing_date' => '2027-03-15',
                 'notes' => 'Awaiting payer response.',
             ]);
 
@@ -65,24 +64,23 @@ class EnrollmentResourceTest extends TestCase
         Livewire::test(EditEnrollment::class, ['record' => $enrollment->getKey()])
             ->assertFormFieldExists('provider_id')
             ->assertFormFieldExists('payer_id')
-            ->assertFormFieldExists('stage')
-            ->assertFormFieldExists('assigned_user_id')
-            ->assertFormFieldExists('reference_no')
+            ->assertFormFieldExists('status')
             ->assertFormFieldExists('submitted_at')
             ->assertFormFieldExists('approved_at')
             ->assertFormFieldExists('effective_date')
+            ->assertFormFieldExists('re_credentialing_date')
             ->assertFormFieldExists('notes')
             ->assertFormSet([
                 'provider_id' => $provider->id,
                 'payer_id' => $payer->id,
-                'stage' => EnrollmentStage::Submitted,
-                'assigned_user_id' => $specialist->id,
-                'reference_no' => 'REF-12345',
+                'status' => EnrollmentStage::Submitted,
+                'tracking_number' => 'TRK-12345',
+                're_credentialing_date' => '2027-03-15',
                 'notes' => 'Awaiting payer response.',
             ]);
     }
 
-    public function test_editing_an_enrollment_saves_the_stage_and_dates(): void
+    public function test_editing_an_enrollment_saves_the_status_and_dates(): void
     {
         $user = $this->createUserWithRole();
         $enrollment = Enrollment::factory()->forStage(EnrollmentStage::Submitted)->create();
@@ -91,23 +89,25 @@ class EnrollmentResourceTest extends TestCase
 
         Livewire::test(EditEnrollment::class, ['record' => $enrollment->getKey()])
             ->fillForm([
-                'stage' => EnrollmentStage::Approved->value,
+                'status' => EnrollmentStage::Approved->value,
                 'approved_at' => today()->toDateString(),
                 'effective_date' => today()->addDays(30)->toDateString(),
-                'reference_no' => 'REF-99999',
+                're_credentialing_date' => today()->addDays(120)->toDateString(),
+                'tracking_number' => 'TRK-99999',
             ])
             ->call('save')
             ->assertHasNoFormErrors();
 
         $enrollment->refresh();
 
-        $this->assertSame(EnrollmentStage::Approved, $enrollment->stage);
+        $this->assertSame(EnrollmentStage::Approved, $enrollment->status);
         $this->assertSame(today()->toDateString(), $enrollment->approved_at->toDateString());
         $this->assertSame(today()->addDays(30)->toDateString(), $enrollment->effective_date->toDateString());
-        $this->assertSame('REF-99999', $enrollment->reference_no);
+        $this->assertSame(today()->addDays(120)->toDateString(), $enrollment->re_credentialing_date->toDateString());
+        $this->assertSame('TRK-99999', $enrollment->tracking_number);
     }
 
-    public function test_enrollment_requires_a_provider_payer_and_stage(): void
+    public function test_enrollment_requires_a_provider_payer_and_status(): void
     {
         $user = $this->createUserWithRole();
 
@@ -117,19 +117,19 @@ class EnrollmentResourceTest extends TestCase
             ->fillForm([
                 'provider_id' => null,
                 'payer_id' => null,
-                'stage' => null,
+                'status' => null,
             ])
             ->call('create')
             ->assertHasFormErrors([
                 'provider_id' => 'required',
                 'payer_id' => 'required',
-                'stage' => 'required',
+                'status' => 'required',
             ]);
 
         $this->assertSame(0, Enrollment::query()->count());
     }
 
-    public function test_list_page_shows_the_provider_payer_and_stage(): void
+    public function test_list_page_shows_the_provider_payer_and_status(): void
     {
         $user = $this->createUserWithRole();
 

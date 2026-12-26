@@ -25,9 +25,9 @@ class EnrollmentPipelineChart extends ChartWidget
     protected function getData(): array
     {
         $counts = DB::table('enrollments')
-            ->selectRaw('stage, COUNT(*) as total')
-            ->groupBy('stage')
-            ->pluck('total', 'stage');
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
 
         $stages = EnrollmentStage::cases();
 
@@ -66,7 +66,7 @@ class EnrollmentPipelineChart extends ChartWidget
             $counts[] = "{$label}: {$data['datasets'][0]['data'][$index]}";
         }
 
-        return 'Enrollments by stage. '.implode(', ', $counts).'.';
+        return 'Enrollments by status. '.implode(', ', $counts).'.';
     }
 
     protected function getType(): string

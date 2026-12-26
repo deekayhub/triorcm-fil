@@ -40,23 +40,16 @@ class EnrollmentForm
                             ->preload()
                             ->required(),
 
-                        Select::make('stage')
+                        Select::make('status')
                             ->options(EnrollmentStage::class)
                             ->default(EnrollmentStage::Intake->value)
                             ->required()
-                            ->helperText('The current step in the payer enrollment process.'),
+                            ->helperText('The current status of the payer enrollment process.'),
 
-                        Select::make('assigned_user_id')
-                            ->label('Assigned specialist')
-                            ->relationship('assignedUser', 'name')
-                            ->searchable()
-                            ->preload()
-                            ->placeholder('Unassigned'),
-
-                        TextInput::make('reference_no')
-                            ->label('Reference number')
+                        TextInput::make('tracking_number')
+                            ->label('Tracking number')
                             ->maxLength(255)
-                            ->placeholder('e.g. REF12345678')
+                            ->placeholder('e.g. TRK12345678')
                             ->helperText('The payer’s tracking or confirmation number.')
                             ->columnSpanFull(),
                     ]),
@@ -79,6 +72,10 @@ class EnrollmentForm
                         DatePicker::make('effective_date')
                             ->label('Effective date')
                             ->helperText('The first date coverage is active.'),
+
+                        DatePicker::make('re_credentialing_date')
+                            ->label('Re-credentialing date')
+                            ->helperText('When the provider must re-credential with this payer.'),
                     ]),
 
                 Section::make('Notes')

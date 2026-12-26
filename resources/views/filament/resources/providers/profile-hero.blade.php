@@ -31,7 +31,7 @@
         ->count();
 
     $enrollments = $provider->enrollments;
-    $enrollmentsApproved = $enrollments->where('stage', EnrollmentStage::Approved)->count();
+    $enrollmentsApproved = $enrollments->where('status', EnrollmentStage::Approved)->count();
 
     $attestationDue = $provider->attestation_due_at;
 

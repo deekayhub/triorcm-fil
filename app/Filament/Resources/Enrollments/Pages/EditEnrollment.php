@@ -19,8 +19,8 @@ class EditEnrollment extends EditRecord
         $enrollment = $this->getRecord();
 
         return collect([
-            $enrollment->stage?->getLabel(),
-            $enrollment->reference_no ? "Ref {$enrollment->reference_no}" : null,
+            $enrollment->status?->getLabel(),
+            $enrollment->tracking_number ? "Trk {$enrollment->tracking_number}" : null,
         ])->filter()->implode(' · ') ?: null;
     }
 

@@ -4,8 +4,8 @@ namespace App\Filament\Reports;
 
 use App\Enums\AttestationStatus;
 use App\Enums\DocumentStatus;
-use App\Enums\MasterOptionGroup;
 use App\Enums\EnrollmentStage;
+use App\Enums\MasterOptionGroup;
 use App\Enums\ProviderStatus;
 use App\Enums\ReportType;
 use App\Enums\TaskPriority;
@@ -20,6 +20,7 @@ use App\Models\Task;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -71,14 +72,14 @@ class ReportBuilder
 
         $enrollments = $this->enrollmentQuery($filters);
         $inFlightEnrollments = (clone $enrollments)
-            ->whereIn('stage', [
+            ->whereIn('status', [
                 EnrollmentStage::Intake,
                 EnrollmentStage::Verification,
                 EnrollmentStage::Submitted,
             ])
             ->count();
-        $approvedEnrollments = (clone $enrollments)->where('stage', EnrollmentStage::Approved)->count();
-        $deniedEnrollments = (clone $enrollments)->where('stage', EnrollmentStage::Denied)->count();
+        $approvedEnrollments = (clone $enrollments)->where('status', EnrollmentStage::Approved)->count();
+        $deniedEnrollments = (clone $enrollments)->where('status', EnrollmentStage::Denied)->count();
         $decidedEnrollments = $approvedEnrollments + $deniedEnrollments;
         $approvalRate = $decidedEnrollments > 0
             ? (int) round(($approvedEnrollments / $decidedEnrollments) * 100)
@@ -225,12 +226,12 @@ class ReportBuilder
     {
         $enrollments = $this->enrollmentQuery($filters)
             ->with('payer:id,name')
-            ->get(['payer_id', 'stage']);
+            ->get(['payer_id', 'status']);
 
         $rows = $enrollments
             ->groupBy('payer_id')
             ->map(function (Collection $group, int|string $payerId): array {
-                $counts = $group->countBy(fn (Enrollment $enrollment): string => $enrollment->stage->value);
+                $counts = $group->countBy(fn (Enrollment $enrollment): string => $enrollment->status->value);
                 $approved = $counts[EnrollmentStage::Approved->value] ?? 0;
                 $denied = $counts[EnrollmentStage::Denied->value] ?? 0;
                 $decided = $approved + $denied;
@@ -251,7 +252,7 @@ class ReportBuilder
             ->values()
             ->all();
 
-        $stageCounts = $enrollments->countBy(fn (Enrollment $enrollment): string => $enrollment->stage->value);
+        $stageCounts = $enrollments->countBy(fn (Enrollment $enrollment): string => $enrollment->status->value);
         $total = $enrollments->count();
         $inFlight = ($stageCounts[EnrollmentStage::Intake->value] ?? 0)
             + ($stageCounts[EnrollmentStage::Verification->value] ?? 0)
@@ -388,13 +389,13 @@ class ReportBuilder
     {
         $enrollments = $this->enrollmentQuery($filters)
             ->with('payer:id,name')
-            ->get(['payer_id', 'stage']);
+            ->get(['payer_id', 'status']);
 
         $rows = $enrollments
             ->groupBy('payer_id')
             ->map(function (Collection $group): array {
-                $approved = $group->where('stage', EnrollmentStage::Approved)->count();
-                $denied = $group->where('stage', EnrollmentStage::Denied)->count();
+                $approved = $group->where('status', EnrollmentStage::Approved)->count();
+                $denied = $group->where('status', EnrollmentStage::Denied)->count();
                 $decided = $approved + $denied;
 
                 return [
@@ -413,8 +414,8 @@ class ReportBuilder
             ->values()
             ->all();
 
-        $approved = $enrollments->where('stage', EnrollmentStage::Approved)->count();
-        $denied = $enrollments->where('stage', EnrollmentStage::Denied)->count();
+        $approved = $enrollments->where('status', EnrollmentStage::Approved)->count();
+        $denied = $enrollments->where('status', EnrollmentStage::Denied)->count();
         $decided = $approved + $denied;
         $rate = $decided > 0 ? (int) round(($approved / $decided) * 100) : 0;
         $bestPayer = collect($rows)->first();
@@ -651,15 +652,16 @@ class ReportBuilder
             ->pluck('total', 'assigned_user_id');
 
         $enrollmentStats = Enrollment::query()
-            ->whereIn('assigned_user_id', $userIds)
-            ->whereIn('stage', [
-                EnrollmentStage::Intake,
-                EnrollmentStage::Verification,
-                EnrollmentStage::Submitted,
+            ->join('providers', 'providers.id', '=', 'enrollments.provider_id')
+            ->whereIn('providers.assigned_user_id', $userIds)
+            ->whereIn('enrollments.status', [
+                EnrollmentStage::Intake->value,
+                EnrollmentStage::Verification->value,
+                EnrollmentStage::Submitted->value,
             ])
-            ->selectRaw('assigned_user_id, count(*) as total')
-            ->groupBy('assigned_user_id')
-            ->pluck('total', 'assigned_user_id');
+            ->select('providers.assigned_user_id', DB::raw('count(*) as total'))
+            ->groupBy('providers.assigned_user_id')
+            ->pluck('total', 'providers.assigned_user_id');
 
         $rows = $users
             ->map(function (User $user) use ($taskStats, $providerStats, $enrollmentStats): array {
@@ -741,7 +743,10 @@ class ReportBuilder
     {
         $query = Enrollment::query()
             ->when($filters->payerId, fn (Builder $builder, int $id): Builder => $builder->where('payer_id', $id))
-            ->when($filters->specialistId, fn (Builder $builder, int $id): Builder => $builder->where('assigned_user_id', $id))
+            ->when($filters->specialistId, fn (Builder $builder, int $id): Builder => $builder->whereHas(
+                'provider',
+                fn (Builder $providerQuery): Builder => $providerQuery->where('assigned_user_id', $id),
+            ))
             ->when($filters->practiceId, fn (Builder $builder, int $id): Builder => $builder->whereHas(
                 'provider',
                 fn (Builder $providerQuery): Builder => $providerQuery->where('practice_id', $id),

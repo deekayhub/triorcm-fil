@@ -194,7 +194,7 @@ class PayerResourceTest extends TestCase
             ->for($provider)
             ->for($payer, 'payer')
             ->forStage(EnrollmentStage::Submitted)
-            ->create(['reference_no' => 'REF-12345']);
+            ->create(['tracking_number' => 'TRK-12345']);
 
         $this->actingAs($user);
 
@@ -208,7 +208,7 @@ class PayerResourceTest extends TestCase
             ->assertOk()
             ->assertCanSeeTableRecords([$enrollment])
             ->assertSee('Zora Hale')
-            ->assertSee('REF-12345');
+            ->assertSee('TRK-12345');
     }
 
     public function test_creating_an_enrollment_from_the_payer_relation_manager_assigns_the_payer(): void
@@ -226,8 +226,8 @@ class PayerResourceTest extends TestCase
         ])
             ->callAction(TestAction::make(CreateAction::class)->table(), [
                 'provider_id' => $provider->id,
-                'stage' => EnrollmentStage::Submitted->value,
-                'reference_no' => 'REF-55555',
+                'status' => EnrollmentStage::Submitted->value,
+                'tracking_number' => 'TRK-55555',
                 'submitted_at' => today()->toDateString(),
             ])
             ->assertHasNoFormErrors();
@@ -235,8 +235,8 @@ class PayerResourceTest extends TestCase
         $this->assertDatabaseHas('enrollments', [
             'payer_id' => $payer->id,
             'provider_id' => $provider->id,
-            'stage' => EnrollmentStage::Submitted->value,
-            'reference_no' => 'REF-55555',
+            'status' => EnrollmentStage::Submitted->value,
+            'tracking_number' => 'TRK-55555',
         ]);
     }
 }

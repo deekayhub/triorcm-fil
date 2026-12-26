@@ -14,12 +14,12 @@ use Spatie\Activitylog\Traits\LogsActivity;
 #[Fillable([
     'provider_id',
     'payer_id',
-    'stage',
+    'status',
     'submitted_at',
     'approved_at',
     'effective_date',
-    'reference_no',
-    'assigned_user_id',
+    're_credentialing_date',
+    'tracking_number',
     'notes',
 ])]
 class Enrollment extends Model
@@ -32,7 +32,7 @@ class Enrollment extends Model
      *
      * @var list<string>
      */
-    protected array $logAttributes = ['stage', 'provider_id', 'payer_id', 'assigned_user_id', 'submitted_at', 'approved_at'];
+    protected array $logAttributes = ['status', 'provider_id', 'payer_id', 'submitted_at', 'approved_at'];
 
     public function getActivitylogOptions(): LogOptions
     {
@@ -49,10 +49,11 @@ class Enrollment extends Model
     protected function casts(): array
     {
         return [
-            'stage' => EnrollmentStage::class,
+            'status' => EnrollmentStage::class,
             'submitted_at' => 'date',
             'approved_at' => 'date',
             'effective_date' => 'date',
+            're_credentialing_date' => 'date',
         ];
     }
 
@@ -64,10 +65,5 @@ class Enrollment extends Model
     public function payer(): BelongsTo
     {
         return $this->belongsTo(Payer::class);
-    }
-
-    public function assignedUser(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'assigned_user_id');
     }
 }

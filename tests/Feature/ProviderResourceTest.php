@@ -514,7 +514,7 @@ class ProviderResourceTest extends TestCase
         Enrollment::factory()->create([
             'provider_id' => $provider->id,
             'payer_id' => $payer->id,
-            'reference_no' => 'ENR-99887',
+            'tracking_number' => 'ENR-99887',
         ]);
 
         $this->actingAs($user);

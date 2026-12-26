@@ -57,17 +57,17 @@ class DashboardStats extends BaseWidget
             ->count();
 
         $inFlightEnrollments = Enrollment::query()
-            ->whereIn('stage', [
+            ->whereIn('status', [
                 EnrollmentStage::Intake,
                 EnrollmentStage::Verification,
                 EnrollmentStage::Submitted,
             ])
             ->count();
         $submittedEnrollments = Enrollment::query()
-            ->where('stage', EnrollmentStage::Submitted)
+            ->where('status', EnrollmentStage::Submitted)
             ->count();
         $approvedEnrollments = Enrollment::query()
-            ->where('stage', EnrollmentStage::Approved)
+            ->where('status', EnrollmentStage::Approved)
             ->count();
         $totalEnrollments = Enrollment::query()->count();
         $approvalRate = $totalEnrollments > 0
@@ -140,7 +140,7 @@ class DashboardStats extends BaseWidget
             Stat::make('Approved enrollments', $approvedEnrollments)
                 ->description("{$approvalRate}% approval rate")
                 ->descriptionIcon('heroicon-m-check-badge')
-                ->chart($this->dailyCounts('enrollments', conditions: ['stage' => EnrollmentStage::Approved->value]))
+                ->chart($this->dailyCounts('enrollments', conditions: ['status' => EnrollmentStage::Approved->value]))
                 ->color('success')
                 ->icon('heroicon-o-check-circle'),
             Stat::make('Documents needing attention', $documentsNeedingAttention)

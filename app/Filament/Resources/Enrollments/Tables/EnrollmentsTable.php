@@ -35,6 +35,11 @@ class EnrollmentsTable
                         ? ProviderResource::getUrl('view', ['record' => $record->provider])
                         : null),
 
+                TextColumn::make('provider_id')
+                    ->label('Provider ID')
+                    ->searchable()
+                    ->sortable(),
+
                 TextColumn::make('payer.name')
                     ->label('Payer')
                     ->searchable()
@@ -42,12 +47,12 @@ class EnrollmentsTable
                     ->limit(24)
                     ->tooltip(fn (?string $state): ?string => $state),
 
-                TextColumn::make('stage')
+                TextColumn::make('status')
                     ->badge()
                     ->sortable(),
 
-                TextColumn::make('reference_no')
-                    ->label('Reference no')
+                TextColumn::make('tracking_number')
+                    ->label('Tracking number')
                     ->searchable()
                     ->copyable()
                     ->placeholder('—')
@@ -72,27 +77,20 @@ class EnrollmentsTable
                     ->placeholder('—')
                     ->sortable(),
 
-                TextColumn::make('assignedUser.name')
-                    ->label('Assigned to')
-                    ->searchable()
-                    ->placeholder('Unassigned')
-                    ->limit(16)
-                    ->tooltip(fn (?string $state): ?string => $state),
+                TextColumn::make('re_credentialing_date')
+                    ->label('Re-credentialing')
+                    ->date('M d, Y')
+                    ->placeholder('—')
+                    ->sortable(),
             ])
             ->filters([
-                SelectFilter::make('stage')
-                    ->label('Stage')
+                SelectFilter::make('status')
+                    ->label('Status')
                     ->options(EnrollmentStage::options()),
 
                 SelectFilter::make('payer_id')
                     ->label('Payer')
                     ->relationship('payer', 'name')
-                    ->searchable()
-                    ->preload(),
-
-                SelectFilter::make('assigned_user_id')
-                    ->label('Assigned specialist')
-                    ->relationship('assignedUser', 'name')
                     ->searchable()
                     ->preload(),
             ])
