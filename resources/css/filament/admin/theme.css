@@ -62,3 +62,72 @@
 .fi-user-menu-summary-email {
     @apply truncate text-xs text-gray-500 dark:text-gray-400;
 }
+
+/* Header command palette */
+.fi-command-palette-trigger {
+    @apply flex items-center gap-x-2 rounded-lg border border-gray-200 bg-white px-2.5 py-2 text-sm text-gray-500 shadow-sm transition duration-75 hover:border-gray-300 hover:bg-gray-50 hover:text-gray-700 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-white/10 dark:bg-white/5 dark:text-gray-400 dark:hover:border-white/20 dark:hover:bg-white/10 dark:hover:text-gray-200 sm:px-3;
+}
+
+.fi-command-palette-trigger-icon {
+    @apply size-5 shrink-0;
+}
+
+.fi-command-palette-trigger-label {
+    @apply hidden text-sm font-medium sm:block;
+}
+
+.fi-command-palette-trigger-kbd {
+    @apply hidden rounded border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[0.6875rem] font-medium text-gray-400 dark:border-white/10 dark:bg-white/5 dark:text-gray-500 md:block;
+}
+
+.fi-command-palette-panel {
+    @apply w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10;
+}
+
+.fi-command-palette-input-row {
+    @apply flex items-center gap-x-3 border-b border-gray-200 px-4 dark:border-white/10;
+}
+
+.fi-command-palette-search-icon {
+    @apply size-5 shrink-0 text-gray-400 dark:text-gray-500;
+}
+
+.fi-command-palette-input {
+    @apply h-12 w-full border-0 bg-transparent p-0 text-sm text-gray-950 placeholder:text-gray-400 focus:ring-0 focus:outline-hidden dark:text-white dark:placeholder:text-gray-500;
+}
+
+.fi-command-palette-kbd {
+    @apply rounded border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[0.6875rem] font-medium text-gray-400 dark:border-white/10 dark:bg-white/5 dark:text-gray-500;
+}
+
+.fi-command-palette-results {
+    @apply max-h-[50vh] overflow-y-auto p-2;
+}
+
+.fi-command-palette-result {
+    @apply flex items-center gap-x-3 rounded-lg px-3 py-2.5 text-sm transition duration-75;
+}
+
+.fi-command-palette-result-icon {
+    @apply flex size-5 shrink-0 items-center justify-center text-gray-400 dark:text-gray-500;
+}
+
+.fi-command-palette-result-icon .fi-icon {
+    @apply size-5;
+}
+
+.fi-command-palette-result-label {
+    @apply min-w-0 flex-1 truncate font-medium;
+}
+
+.fi-command-palette-result-group {
+    @apply shrink-0 text-xs text-gray-400 dark:text-gray-500;
+}
+
+.fi-command-palette-empty {
+    @apply px-3 py-8 text-center text-sm text-gray-500 dark:text-gray-400;
+}
+
+.fi-command-palette-footer {
+    @apply flex items-center justify-between gap-x-4 border-t border-gray-200 px-4 py-2 text-xs text-gray-500 dark:border-white/10 dark:text-gray-400;
+}

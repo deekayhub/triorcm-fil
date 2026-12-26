@@ -36,9 +36,9 @@ class DashboardStats extends BaseWidget
         'lg' => 4,
     ];
 
-    protected ?string $heading = 'Credentialing at a glance';
+    protected ?string $heading = '';
 
-    protected ?string $description = 'Live workload across providers, enrollments, documents, and attestations.';
+    protected ?string $description = '';
 
     protected ?string $pollingInterval = null;
 

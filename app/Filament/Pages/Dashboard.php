@@ -13,7 +13,7 @@ class Dashboard extends BaseDashboard
 
     protected static ?string $title = 'Dashboard';
 
-    protected ?string $subheading = 'Live credentialing operations across providers, payers, and compliance.';
+    protected ?string $subheading = '';
 
     protected static ?int $navigationSort = 1;
 }
