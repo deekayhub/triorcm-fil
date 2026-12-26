@@ -10,7 +10,6 @@ use App\Enums\LicenseType;
 use App\Enums\ProviderStatus;
 use App\Enums\WorkHistoryType;
 use App\Models\Provider;
-use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
@@ -41,7 +40,8 @@ class ProviderInfolist
                             ->schema(self::basicInfoEntries()),
                         Tab::make('Specialties')
                             ->icon(Heroicon::OutlinedAcademicCap)
-                            ->schema(self::specialtyEntries()),
+                            ->badge(fn (Provider $record): ?string => self::countBadge($record->specialties->count()))
+                            ->schema(fn (Provider $record): array => self::specialtyRows($record)),
                         Tab::make('Licenses and IDs')
                             ->icon(Heroicon::OutlinedIdentification)
                             ->badge(fn (Provider $record): ?string => self::countBadge($record->licenses->count()))
@@ -174,48 +174,43 @@ class ProviderInfolist
     /**
      * @return list<Component>
      */
-    private static function specialtyEntries(): array
+    private static function specialtyRows(Provider $record): array
     {
+        if ($record->specialties->isEmpty()) {
+            return [
+                self::emptyState(
+                    Heroicon::OutlinedAcademicCap,
+                    'No specialties on file',
+                    'Specialties added to this provider will appear here.',
+                ),
+            ];
+        }
+
         return [
-            Section::make('Specialty and taxonomy')
-                ->icon(Heroicon::OutlinedAcademicCap)
-                ->columns(3)
+            RepeatableEntry::make('specialties')
+                ->hiddenLabel()
+                ->table([
+                    TableColumn::make('Specialty'),
+                    TableColumn::make('Primary'),
+                    TableColumn::make('Taxonomy code'),
+                    TableColumn::make('Board certified'),
+                ])
                 ->schema([
-                    TextEntry::make('primary_specialty')
-                        ->label('Primary specialty')
+                    TextEntry::make('specialty')
                         ->placeholder('—'),
-                    TextEntry::make('secondary_specialty')
-                        ->label('Secondary specialty')
-                        ->placeholder('—'),
+                    TextEntry::make('is_primary')
+                        ->label('Primary')
+                        ->badge()
+                        ->formatStateUsing(fn (bool $state): string => $state ? 'Yes' : 'No')
+                        ->color(fn (bool $state): string => $state ? 'success' : 'gray'),
                     TextEntry::make('taxonomy_code')
                         ->label('Taxonomy code')
                         ->placeholder('—'),
-                ]),
-
-            Section::make('Board certification')
-                ->icon(Heroicon::OutlinedShieldCheck)
-                ->columns(4)
-                ->schema([
-                    IconEntry::make('board_certified')
+                    TextEntry::make('board_certified')
                         ->label('Board certified')
-                        ->boolean(),
-                    TextEntry::make('board_name')
-                        ->label('Board')
-                        ->placeholder('—'),
-                    TextEntry::make('certification_date')
-                        ->label('Certified on')
-                        ->date('M d, Y')
-                        ->placeholder('—'),
-                    TextEntry::make('expiry_date')
-                        ->label('Certification expires')
-                        ->date('M d, Y')
-                        ->placeholder('—')
-                        ->color(fn (?Provider $record): ?string => match (true) {
-                            $record?->expiry_date === null => null,
-                            $record->expiry_date->isPast() => 'danger',
-                            $record->expiry_date->lte(today()->addDays(60)) => 'warning',
-                            default => null,
-                        }),
+                        ->badge()
+                        ->formatStateUsing(fn (bool $state): string => $state ? 'Yes' : 'No')
+                        ->color(fn (bool $state): string => $state ? 'info' : 'gray'),
                 ]),
         ];
     }

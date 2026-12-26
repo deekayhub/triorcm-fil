@@ -35,13 +35,6 @@ use Spatie\Activitylog\Traits\LogsActivity;
     'status',
     'assigned_user_id',
     'practice_id',
-    'primary_specialty',
-    'secondary_specialty',
-    'taxonomy_code',
-    'board_certified',
-    'board_name',
-    'certification_date',
-    'expiry_date',
     'attested_at',
     'attestation_due_at',
 ])]
@@ -62,7 +55,6 @@ class Provider extends Model
         'status',
         'practice_id',
         'assigned_user_id',
-        'primary_specialty',
         'attested_at',
         'attestation_due_at',
     ];
@@ -87,9 +79,6 @@ class Provider extends Model
             'caqh_password' => 'encrypted',
             'gender' => Gender::class,
             'status' => ProviderStatus::class,
-            'board_certified' => 'boolean',
-            'certification_date' => 'date',
-            'expiry_date' => 'date',
             'attested_at' => 'date',
             'attestation_due_at' => 'date',
         ];
@@ -127,6 +116,13 @@ class Provider extends Model
     public function assignedUser(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_user_id');
+    }
+
+    public function specialties(): HasMany
+    {
+        return $this->hasMany(ProviderSpecialty::class)
+            ->orderByDesc('is_primary')
+            ->orderBy('id');
     }
 
     public function licenses(): HasMany

@@ -6,6 +6,7 @@ use App\Enums\Gender;
 use App\Enums\ProviderStatus;
 use App\Models\Practice;
 use App\Models\Provider;
+use App\Models\ProviderSpecialty;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -21,8 +22,6 @@ class ProviderFactory extends Factory
      */
     public function definition(): array
     {
-        $boardCertified = fake()->boolean(60);
-
         return [
             'first_name' => fake()->firstName(),
             'middle_name' => fake()->optional()->firstName(),
@@ -49,37 +48,23 @@ class ProviderFactory extends Factory
                 ? User::query()->inRandomOrder()->value('id')
                 : null,
             'practice_id' => Practice::factory(),
-            'primary_specialty' => fake()->randomElement([
-                'Family Medicine',
-                'Internal Medicine',
-                'Pediatrics',
-                'Cardiology',
-                'Orthopedics',
-                'Dermatology',
-                'Psychiatry',
-                'Neurology',
-                'OB/GYN',
-                'General Surgery',
-            ]),
-            'secondary_specialty' => fake()->optional(0.35)->randomElement([
-                'Family Medicine',
-                'Internal Medicine',
-                'Emergency Medicine',
-                'Geriatrics',
-            ]),
-            'taxonomy_code' => fake()->numerify('#########X'),
-            'board_certified' => $boardCertified,
-            'board_name' => $boardCertified
-                ? fake()->randomElement(['ABMS', 'ABPS', 'ABIM', 'ABPN', 'AOA'])
-                : null,
-            'certification_date' => $boardCertified
-                ? fake()->dateTimeBetween('-10 years', '-1 year')->format('Y-m-d')
-                : null,
-            'expiry_date' => $boardCertified
-                ? fake()->dateTimeBetween('+1 month', '+4 years')->format('Y-m-d')
-                : null,
             'attested_at' => null,
             'attestation_due_at' => null,
         ];
+    }
+
+    public function configure(): static
+    {
+        return $this->afterCreating(function (Provider $provider): void {
+            $provider->specialties()->save(
+                ProviderSpecialty::factory()->primary()->make(['provider_id' => $provider->id]),
+            );
+
+            if (fake()->boolean(35)) {
+                $provider->specialties()->save(
+                    ProviderSpecialty::factory()->make(['provider_id' => $provider->id]),
+                );
+            }
+        });
     }
 }

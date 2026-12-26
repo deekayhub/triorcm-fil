@@ -119,6 +119,10 @@ class ProviderResourceTest extends TestCase
                 'primary_email' => 'ada@example.com',
                 'phone' => '555-0100',
                 'practice_id' => $practice->id,
+                'licenses' => [],
+                'locations' => [],
+                'workHistory' => [],
+                'specialties' => [],
             ])
             ->call('create')
             ->assertHasFormErrors(['npi']);
@@ -150,6 +154,7 @@ class ProviderResourceTest extends TestCase
                 'licenses' => [],
                 'locations' => [],
                 'workHistory' => [],
+                'specialties' => [],
             ])
             ->call('create')
             ->assertHasNoFormErrors();
@@ -193,6 +198,7 @@ class ProviderResourceTest extends TestCase
                 'licenses' => [],
                 'locations' => [],
                 'workHistory' => [],
+                'specialties' => [],
             ])
             ->call('create')
             ->assertHasNoFormErrors();
@@ -259,6 +265,192 @@ class ProviderResourceTest extends TestCase
             'id' => $provider->id,
             'first_name' => 'After',
         ]);
+    }
+
+    public function test_creating_a_provider_saves_multiple_specialties_with_columns(): void
+    {
+        $user = $this->createUserWithRole();
+        $practice = Practice::factory()->create();
+
+        $this->actingAs($user);
+
+        Livewire::test(CreateProvider::class)
+            ->fillForm([
+                'first_name' => 'Ada',
+                'last_name' => 'Lovelace',
+                'date_of_birth' => '1985-12-10',
+                'ssn_last4' => '4321',
+                'npi' => '1111111111',
+                'primary_email' => 'ada@example.com',
+                'phone' => '555-0100',
+                'status' => ProviderStatus::Active->value,
+                'practice_id' => $practice->id,
+                'licenses' => [],
+                'locations' => [],
+                'workHistory' => [],
+                'specialties' => [
+                    [
+                        'specialty' => 'Cardiology',
+                        'is_primary' => true,
+                        'taxonomy_code' => '207K00000X',
+                        'board_certified' => true,
+                    ],
+                    [
+                        'specialty' => 'Internal Medicine',
+                        'is_primary' => false,
+                        'taxonomy_code' => '207R00000X',
+                        'board_certified' => false,
+                    ],
+                ],
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $provider = Provider::query()->where('npi', '1111111111')->firstOrFail();
+        $specialties = $provider->specialties()->get();
+
+        $this->assertCount(2, $specialties);
+        $this->assertSame('Cardiology', $specialties[0]->specialty);
+        $this->assertTrue($specialties[0]->is_primary);
+        $this->assertSame('207K00000X', $specialties[0]->taxonomy_code);
+        $this->assertTrue($specialties[0]->board_certified);
+        $this->assertSame('Internal Medicine', $specialties[1]->specialty);
+        $this->assertFalse($specialties[1]->is_primary);
+        $this->assertFalse($specialties[1]->board_certified);
+    }
+
+    public function test_editing_a_provider_updates_its_specialty_rows(): void
+    {
+        $user = $this->createUserWithRole();
+        $provider = Provider::factory()->create();
+        $existing = $provider->specialties()->firstOrFail();
+
+        $this->actingAs($user);
+
+        Livewire::test(EditProvider::class, ['record' => $provider->getKey()])
+            ->fillForm([
+                'specialties' => [
+                    [
+                        'specialty' => 'Neurology',
+                        'is_primary' => true,
+                        'taxonomy_code' => '208N00000X',
+                        'board_certified' => false,
+                    ],
+                    [
+                        'specialty' => 'Pediatrics',
+                        'is_primary' => false,
+                        'taxonomy_code' => '208000000X',
+                        'board_certified' => true,
+                    ],
+                ],
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertDatabaseCount('provider_specialties', 2);
+        $this->assertDatabaseMissing('provider_specialties', ['id' => $existing->id]);
+        $this->assertDatabaseHas('provider_specialties', [
+            'provider_id' => $provider->id,
+            'specialty' => 'Neurology',
+            'is_primary' => 1,
+        ]);
+        $this->assertDatabaseHas('provider_specialties', [
+            'provider_id' => $provider->id,
+            'specialty' => 'Pediatrics',
+            'board_certified' => true,
+        ]);
+    }
+
+    public function test_view_page_displays_multiple_specialties(): void
+    {
+        $user = $this->createUserWithRole();
+        $provider = Provider::factory()->create();
+
+        $provider->specialties()->delete();
+        $provider->specialties()->create([
+            'specialty' => 'Cardiology',
+            'is_primary' => true,
+            'taxonomy_code' => '207K00000X',
+            'board_certified' => true,
+        ]);
+        $provider->specialties()->create([
+            'specialty' => 'Pediatrics',
+            'is_primary' => false,
+        ]);
+
+        $this->actingAs($user);
+
+        Livewire::test(ViewProvider::class, ['record' => $provider->getKey()])
+            ->assertSee('Cardiology')
+            ->assertSee('Pediatrics')
+            ->assertSee('207K00000X');
+    }
+
+    public function test_specialty_filter_and_search_match_any_specialty_row(): void
+    {
+        $user = $this->createUserWithRole();
+
+        $cardiology = Provider::factory()->create();
+        $cardiology->specialties()->delete();
+        $cardiology->specialties()->create(['specialty' => 'Family Medicine', 'is_primary' => true]);
+        $cardiology->specialties()->create(['specialty' => 'Cardiology', 'is_primary' => false]);
+
+        $pediatrics = Provider::factory()->create();
+        $pediatrics->specialties()->delete();
+        $pediatrics->specialties()->create(['specialty' => 'Pediatrics', 'is_primary' => true]);
+
+        $this->actingAs($user);
+
+        Livewire::test(ListProviders::class)
+            ->filterTable('specialty', 'Cardiology')
+            ->assertCanSeeTableRecords([$cardiology])
+            ->assertCanNotSeeTableRecords([$pediatrics]);
+
+        Livewire::test(ListProviders::class)
+            ->searchTable('Cardiology')
+            ->assertCanSeeTableRecords([$cardiology])
+            ->assertCanNotSeeTableRecords([$pediatrics]);
+    }
+
+    public function test_csv_export_and_import_preserve_multiple_specialties(): void
+    {
+        $practice = Practice::factory()->create(['name' => 'Specialty Clinic']);
+        $provider = Provider::factory()->create(['practice_id' => $practice->id]);
+
+        $provider->specialties()->delete();
+        $provider->specialties()->create([
+            'specialty' => 'Cardiology',
+            'is_primary' => true,
+            'taxonomy_code' => '207K00000X',
+        ]);
+        $provider->specialties()->create(['specialty' => 'Internal Medicine', 'is_primary' => false]);
+        $provider->specialties()->create(['specialty' => 'Pediatrics', 'is_primary' => false]);
+
+        $csv = ProviderCsv::toCsv([$provider]);
+
+        $this->assertStringContainsString('Cardiology;Internal Medicine;Pediatrics', $csv);
+
+        $path = tempnam(sys_get_temp_dir(), 'providers');
+
+        file_put_contents($path, str_replace(
+            [$provider->npi, $provider->primary_email],
+            ['9998887776', 'imported@example.com'],
+            $csv,
+        ));
+
+        $result = ProviderCsv::import($path);
+
+        unlink($path);
+
+        $this->assertSame(1, $result['created']);
+        $this->assertSame([], $result['errors']);
+
+        $imported = Provider::query()->where('npi', '9998887776')->firstOrFail();
+        $specialties = $imported->specialties()->get();
+
+        $this->assertSame(['Cardiology', 'Internal Medicine', 'Pediatrics'], $specialties->pluck('specialty')->all());
+        $this->assertSame('207K00000X', $specialties->first()->taxonomy_code);
+        $this->assertTrue($specialties->first()->is_primary);
     }
 
     public function test_view_page_displays_every_profile_tab(): void

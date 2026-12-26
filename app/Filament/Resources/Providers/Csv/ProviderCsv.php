@@ -6,6 +6,7 @@ use App\Enums\Gender;
 use App\Enums\ProviderStatus;
 use App\Models\Practice;
 use App\Models\Provider;
+use App\Models\ProviderSpecialty;
 use DateTime;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
@@ -44,6 +45,7 @@ class ProviderCsv
         'status',
         'caqh_id',
         'caqh_username',
+        'specialties',
         'primary_specialty',
         'secondary_specialty',
         'taxonomy_code',
@@ -241,8 +243,20 @@ class ProviderCsv
             return "Row {$rowNumber}: unknown gender [{$genderInput}].";
         }
 
+        $specialties = array_values(array_filter(array_map(
+            static fn (string $name): string => trim($name),
+            explode(';', self::value($data, 'specialties')),
+        )));
+
+        if ($specialties === []) {
+            $specialties = array_values(array_filter([
+                self::nullable($data, 'primary_specialty'),
+                self::nullable($data, 'secondary_specialty'),
+            ]));
+        }
+
         try {
-            Provider::create([
+            $provider = Provider::create([
                 'first_name' => trim(self::value($data, 'first_name')),
                 'middle_name' => self::nullable($data, 'middle_name'),
                 'last_name' => trim(self::value($data, 'last_name')),
@@ -257,12 +271,19 @@ class ProviderCsv
                 'phone' => $phone,
                 'status' => $status,
                 'practice_id' => $practice->id,
-                'primary_specialty' => self::nullable($data, 'primary_specialty'),
-                'secondary_specialty' => self::nullable($data, 'secondary_specialty'),
-                'taxonomy_code' => self::nullable($data, 'taxonomy_code'),
             ]);
         } catch (ValidationException $exception) {
             return 'Row '.$rowNumber.': '.implode(' ', Arr::flatten($exception->errors()));
+        }
+
+        $taxonomyCode = self::nullable($data, 'taxonomy_code');
+
+        foreach ($specialties as $index => $specialty) {
+            $provider->specialties()->create([
+                'specialty' => $specialty,
+                'taxonomy_code' => $index === 0 ? $taxonomyCode : null,
+                'is_primary' => $index === 0,
+            ]);
         }
 
         return null;
@@ -273,6 +294,10 @@ class ProviderCsv
      */
     private static function row(Provider $provider): array
     {
+        $specialties = $provider->specialties;
+        $primary = $specialties->firstWhere('is_primary', true) ?? $specialties->first();
+        $secondary = $specialties->first(fn (ProviderSpecialty $specialty): bool => $specialty->isNot($primary));
+
         return [
             'first_name' => $provider->first_name,
             'last_name' => $provider->last_name,
@@ -288,9 +313,10 @@ class ProviderCsv
             'status' => $provider->status->value,
             'caqh_id' => $provider->caqh_id ?? '',
             'caqh_username' => $provider->caqh_username ?? '',
-            'primary_specialty' => $provider->primary_specialty ?? '',
-            'secondary_specialty' => $provider->secondary_specialty ?? '',
-            'taxonomy_code' => $provider->taxonomy_code ?? '',
+            'specialties' => $specialties->pluck('specialty')->implode(';'),
+            'primary_specialty' => $primary?->specialty ?? '',
+            'secondary_specialty' => $secondary?->specialty ?? '',
+            'taxonomy_code' => $primary?->taxonomy_code ?? '',
         ];
     }
 

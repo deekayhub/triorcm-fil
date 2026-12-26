@@ -7,6 +7,7 @@ use App\Filament\Resources\Providers\Actions\MarkAttestedAction;
 use App\Filament\Resources\Providers\ProviderResource;
 use App\Models\Provider;
 use App\Models\ProviderLicense;
+use App\Models\ProviderSpecialty;
 use App\Models\User;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
@@ -42,11 +43,15 @@ class ProvidersTable
                     ->tooltip(fn (Provider $record): string => $record->full_name),
                 TextColumn::make('npi')
                     ->label('NPI'),
-                TextColumn::make('primary_specialty')
+                TextColumn::make('specialties')
                     ->label('Specialty')
+                    ->state(fn (Provider $record): string => $record->specialties->pluck('specialty')->implode(', '))
                     ->placeholder('—')
-                    ->limit(18)
-                    ->tooltip(fn (?string $state): ?string => $state),
+                    ->limit(28)
+                    ->tooltip(fn (?string $state): ?string => $state)
+                    ->searchable(query: fn (Builder $query, string $search): Builder => $query
+                        ->whereHas('specialties', fn (Builder $inner) => $inner
+                            ->where('specialty', 'like', "%{$search}%"))),
                 TextColumn::make('practice.name')
                     ->label('Practice')
                     ->placeholder('—')
@@ -63,14 +68,16 @@ class ProvidersTable
             ->filters([
                 SelectFilter::make('status')
                     ->options(ProviderStatus::class),
-                SelectFilter::make('primary_specialty')
+                SelectFilter::make('specialty')
                     ->label('Specialty')
-                    ->options(fn (): array => Provider::query()
-                        ->whereNotNull('primary_specialty')
+                    ->options(fn (): array => ProviderSpecialty::query()
                         ->distinct()
-                        ->orderBy('primary_specialty')
-                        ->pluck('primary_specialty', 'primary_specialty')
-                        ->all()),
+                        ->orderBy('specialty')
+                        ->pluck('specialty', 'specialty')
+                        ->all())
+                    ->query(fn (Builder $query, array $state): Builder => filled($state['value'] ?? null)
+                        ? $query->whereHas('specialties', fn (Builder $inner) => $inner->where('specialty', $state['value']))
+                        : $query),
                 SelectFilter::make('practice_id')
                     ->label('Practice')
                     ->relationship('practice', 'name')

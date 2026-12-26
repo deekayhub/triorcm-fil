@@ -152,7 +152,8 @@ class ReportBuilder
     private function providerPipeline(ReportFilters $filters): array
     {
         $providers = $this->providerQuery($filters)
-            ->get(['practice_id', 'status', 'board_certified']);
+            ->with('specialties')
+            ->get(['id', 'practice_id', 'status']);
 
         $practiceNames = Practice::query()
             ->whereIn('id', $providers->pluck('practice_id')->unique())
@@ -170,7 +171,7 @@ class ReportBuilder
                     'active' => $counts[ProviderStatus::Active->value] ?? 0,
                     'pending' => $counts[ProviderStatus::Pending->value] ?? 0,
                     'inactive' => $counts[ProviderStatus::Inactive->value] ?? 0,
-                    'board_certified' => $group->where('board_certified', true)->count(),
+                    'board_certified' => $group->filter(fn (Provider $provider): bool => $provider->specialties->contains('board_certified', true))->count(),
                     'total' => $group->count(),
                 ];
             })
@@ -182,7 +183,7 @@ class ReportBuilder
         $active = $providers->where('status', ProviderStatus::Active)->count();
         $pending = $providers->where('status', ProviderStatus::Pending)->count();
         $inactive = $providers->where('status', ProviderStatus::Inactive)->count();
-        $boardCertified = $providers->where('board_certified', true)->count();
+        $boardCertified = $providers->filter(fn (Provider $provider): bool => $provider->specialties->contains('board_certified', true))->count();
 
         return [
             'type' => ReportType::ProviderPipeline,

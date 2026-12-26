@@ -9,13 +9,13 @@ use App\Enums\ProviderStatus;
 use App\Enums\WorkHistoryType;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Repeater\TableColumn;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
-use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
 class ProviderForm
@@ -135,32 +135,31 @@ class ProviderForm
 
         return Tab::make('Specialties')
             ->schema([
-                Select::make('primary_specialty')
-                    ->label('Primary specialty')
-                    ->options(array_combine($specialties, $specialties))
-                    ->placeholder('Not set')
-                    ->searchable(),
-                Select::make('secondary_specialty')
-                    ->label('Secondary specialty')
-                    ->options(array_combine($specialties, $specialties))
-                    ->placeholder('Not set')
-                    ->searchable(),
-                TextInput::make('taxonomy_code')
-                    ->maxLength(20),
-                Toggle::make('board_certified')
-                    ->label('Board certified'),
-                TextInput::make('board_name')
-                    ->label('Board name')
-                    ->maxLength(255)
-                    ->visible(fn (Get $get): bool => (bool) $get('board_certified')),
-                DatePicker::make('certification_date')
-                    ->maxDate(today())
-                    ->visible(fn (Get $get): bool => (bool) $get('board_certified')),
-                DatePicker::make('expiry_date')
-                    ->label('Certification expires')
-                    ->visible(fn (Get $get): bool => (bool) $get('board_certified')),
-            ])
-            ->columns(2);
+                Repeater::make('specialties')
+                    ->relationship()
+                    ->label('Specialties')
+                    ->addActionLabel('Add specialty')
+                    ->defaultItems(1)
+                    ->table([
+                        TableColumn::make('Specialty'),
+                        TableColumn::make('Primary'),
+                        TableColumn::make('Taxonomy code'),
+                        TableColumn::make('Board certified'),
+                    ])
+                    ->schema([
+                        Select::make('specialty')
+                            ->options(array_combine($specialties, $specialties))
+                            ->searchable()
+                            ->required(),
+                        Toggle::make('is_primary')
+                            ->label('Primary'),
+                        TextInput::make('taxonomy_code')
+                            ->label('Taxonomy code')
+                            ->maxLength(20),
+                        Toggle::make('board_certified')
+                            ->label('Board certified'),
+                    ]),
+            ]);
     }
 
     private static function licensesTab(): Tab
