@@ -2,8 +2,63 @@
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';
+@source '../../../../resources/views/vendor/**/*';
 
 /* TrioRCM design pass (Phase 1): rounded cards, consistent spacing. */
 .fi-section {
     @apply rounded-2xl;
+}
+
+/* Header user menu: full name + profile image */
+.fi-topbar .fi-user-menu-trigger {
+    @apply flex shrink-0 items-center gap-x-2 rounded-full border border-gray-200 bg-white/80 py-1 ps-1 pe-2 text-start shadow-sm transition duration-75 hover:border-gray-300 hover:bg-gray-50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-white/10 dark:bg-white/5 dark:hover:border-white/20 dark:hover:bg-white/10;
+}
+
+.fi-topbar .fi-user-menu-trigger .fi-user-avatar {
+    @apply size-8 rounded-full ring-2 ring-primary-500/20;
+}
+
+.fi-user-menu-trigger-details {
+    @apply flex min-w-0 flex-col items-start leading-tight;
+}
+
+.fi-user-menu-trigger-name {
+    @apply max-w-24 truncate text-sm font-semibold text-gray-950 dark:text-white sm:max-w-40;
+}
+
+.fi-user-menu-trigger-email {
+    @apply hidden max-w-24 truncate text-[0.6875rem] font-normal text-gray-500 sm:block sm:max-w-40 dark:text-gray-400;
+}
+
+.fi-user-menu-trigger-chevron {
+    @apply size-4 shrink-0 text-gray-400;
+}
+
+.fi-sidebar .fi-user-menu-trigger .fi-user-avatar {
+    @apply ring-2 ring-primary-500/20;
+}
+
+.fi-sidebar .fi-user-menu-trigger-text {
+    @apply gap-y-0.5;
+}
+
+/* Header user menu: account summary inside the dropdown */
+.fi-user-menu-summary {
+    @apply flex items-center gap-x-3 border-b border-gray-200 px-4 py-3 dark:border-white/10;
+}
+
+.fi-user-menu-summary .fi-user-avatar {
+    @apply ring-2 ring-primary-500/20;
+}
+
+.fi-user-menu-summary-text {
+    @apply grid min-w-0;
+}
+
+.fi-user-menu-summary-name {
+    @apply truncate text-sm font-semibold text-gray-950 dark:text-white;
+}
+
+.fi-user-menu-summary-email {
+    @apply truncate text-xs text-gray-500 dark:text-gray-400;
 }

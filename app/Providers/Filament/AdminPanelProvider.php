@@ -28,6 +28,7 @@ class AdminPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->login(Login::class)
             ->databaseNotifications()
+            ->globalSearch(false)
             ->profile()
             ->brandName('TrioRCM')
             ->brandLogo(fn () => view('filament.admin.logo'))
