@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
             LoginEventSeeder::class,
             AuditLogSeeder::class,
             SettingSeeder::class,
+            MasterOptionSeeder::class,
         ]);
     }
 }

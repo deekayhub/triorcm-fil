@@ -3,9 +3,10 @@
 namespace App\Filament\Widgets;
 
 use App\Enums\DocumentStatus;
-use App\Enums\DocumentType;
+use App\Enums\MasterOptionGroup;
 use App\Filament\Resources\Documents\DocumentResource;
 use App\Models\Document;
+use App\Models\MasterOption;
 use Filament\Actions\Action;
 use Filament\Support\Enums\IconPosition;
 use Filament\Tables\Columns\TextColumn;
@@ -24,6 +25,8 @@ class ExpiringDocuments extends TableWidget
 
     public function table(Table $table): Table
     {
+        $documentTypes = MasterOption::labelsFor(MasterOptionGroup::DocumentType);
+
         return $table
             ->query(fn (): Builder => Document::query()
                 ->whereIn('status', [
@@ -53,7 +56,7 @@ class ExpiringDocuments extends TableWidget
                 TextColumn::make('type')
                     ->label('Document')
                     ->badge()
-                    ->formatStateUsing(fn (DocumentType $state): string => Str::headline($state->value))
+                    ->formatStateUsing(fn (?string $state): string => $documentTypes[$state] ?? Str::headline($state ?? ''))
                     ->sortable(),
                 TextColumn::make('status')
                     ->badge()

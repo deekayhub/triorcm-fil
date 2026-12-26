@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Documents\Schemas;
 
+use App\Enums\MasterOptionGroup;
+use App\Models\MasterOption;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -18,14 +20,7 @@ class DocumentForm
                     ->schema([
                         Select::make('type')
                             ->label('Type')
-                            ->options([
-                                'npi_certificate' => 'NPI Certificate',
-                                'license_document' => 'License Document',
-                                'contract' => 'Contract',
-                                'certification' => 'Certification',
-                                'identifier' => 'Identifier',
-                                'other' => 'Other',
-                            ])
+                            ->options(fn (): array => MasterOption::optionsFor(MasterOptionGroup::DocumentType))
                             ->required(),
 
                         TextInput::make('issued_at')

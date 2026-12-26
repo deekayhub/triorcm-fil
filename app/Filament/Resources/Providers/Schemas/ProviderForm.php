@@ -4,9 +4,9 @@ namespace App\Filament\Resources\Providers\Schemas;
 
 use App\Enums\Gender;
 use App\Enums\LicenseStatus;
-use App\Enums\LicenseType;
+use App\Enums\MasterOptionGroup;
 use App\Enums\ProviderStatus;
-use App\Enums\WorkHistoryType;
+use App\Models\MasterOption;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Repeater\TableColumn;
@@ -118,21 +118,6 @@ class ProviderForm
 
     private static function specialtiesTab(): Tab
     {
-        $specialties = [
-            'Family Medicine',
-            'Internal Medicine',
-            'Pediatrics',
-            'Cardiology',
-            'Orthopedics',
-            'Dermatology',
-            'Psychiatry',
-            'Neurology',
-            'OB/GYN',
-            'General Surgery',
-            'Emergency Medicine',
-            'Geriatrics',
-        ];
-
         return Tab::make('Specialties')
             ->schema([
                 Repeater::make('specialties')
@@ -148,7 +133,7 @@ class ProviderForm
                     ])
                     ->schema([
                         Select::make('specialty')
-                            ->options(array_combine($specialties, $specialties))
+                            ->options(fn (): array => MasterOption::optionsFor(MasterOptionGroup::Specialty))
                             ->searchable()
                             ->required(),
                         Toggle::make('is_primary')
@@ -172,7 +157,7 @@ class ProviderForm
                     ->columns(3)
                     ->schema([
                         Select::make('type')
-                            ->options(LicenseType::class)
+                            ->options(fn (): array => MasterOption::optionsFor(MasterOptionGroup::LicenseType))
                             ->required(),
                         TextInput::make('number')
                             ->helperText('Stored encrypted.')
@@ -245,7 +230,7 @@ class ProviderForm
                     ->columns(3)
                     ->schema([
                         Select::make('type')
-                            ->options(WorkHistoryType::class)
+                            ->options(fn (): array => MasterOption::optionsFor(MasterOptionGroup::WorkHistoryType))
                             ->required(),
                         TextInput::make('institution')
                             ->required()

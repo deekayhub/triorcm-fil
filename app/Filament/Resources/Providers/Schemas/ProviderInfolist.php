@@ -6,9 +6,9 @@ use App\Enums\DocumentStatus;
 use App\Enums\EnrollmentStage;
 use App\Enums\Gender;
 use App\Enums\LicenseStatus;
-use App\Enums\LicenseType;
+use App\Enums\MasterOptionGroup;
 use App\Enums\ProviderStatus;
-use App\Enums\WorkHistoryType;
+use App\Models\MasterOption;
 use App\Models\Provider;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\RepeatableEntry\TableColumn;
@@ -230,6 +230,8 @@ class ProviderInfolist
             ];
         }
 
+        $licenseTypes = MasterOption::labelsFor(MasterOptionGroup::LicenseType);
+
         return [
             RepeatableEntry::make('licenses')
                 ->hiddenLabel()
@@ -244,8 +246,8 @@ class ProviderInfolist
                 ->schema([
                     TextEntry::make('type')
                         ->badge()
-                        ->formatStateUsing(fn (LicenseType $state): string => Str::headline($state->value))
-                        ->color(fn (LicenseType $state): string => $state === LicenseType::Dea ? 'danger' : 'info'),
+                        ->formatStateUsing(fn (?string $state): string => $licenseTypes[$state] ?? Str::headline($state ?? ''))
+                        ->color(fn (?string $state): string => $state === 'dea' ? 'danger' : 'info'),
                     TextEntry::make('number')
                         ->placeholder('—'),
                     TextEntry::make('state')
@@ -347,6 +349,8 @@ class ProviderInfolist
             ];
         }
 
+        $historyTypes = MasterOption::labelsFor(MasterOptionGroup::WorkHistoryType);
+
         return [
             RepeatableEntry::make('workHistory')
                 ->hiddenLabel()
@@ -359,11 +363,11 @@ class ProviderInfolist
                 ->schema([
                     TextEntry::make('type')
                         ->badge()
-                        ->formatStateUsing(fn (WorkHistoryType $state): string => Str::headline($state->value))
-                        ->color(fn (WorkHistoryType $state): string => match ($state) {
-                            WorkHistoryType::Education => 'info',
-                            WorkHistoryType::Training => 'warning',
-                            WorkHistoryType::Employment => 'success',
+                        ->formatStateUsing(fn (?string $state): string => $historyTypes[$state] ?? Str::headline($state ?? ''))
+                        ->color(fn (?string $state): string => match ($state) {
+                            'education' => 'info',
+                            'training' => 'warning',
+                            default => 'success',
                         }),
                     TextEntry::make('institution')
                         ->placeholder('—'),
@@ -410,7 +414,7 @@ class ProviderInfolist
                 ->schema([
                     TextEntry::make('type')
                         ->badge()
-                        ->formatStateUsing(fn ($state): string => Str::headline($state->value)),
+                        ->formatStateUsing(fn ($state): string => MasterOption::labelFor(MasterOptionGroup::DocumentType, $state)),
                     TextEntry::make('file_name')
                         ->label('File')
                         ->formatStateUsing(fn ($state, $record): string => $record->file_name ?? $record->file ?? '—')

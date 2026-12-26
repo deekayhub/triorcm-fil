@@ -3,8 +3,9 @@
 namespace Database\Factories;
 
 use App\Enums\DocumentStatus;
-use App\Enums\DocumentType;
+use App\Enums\MasterOptionGroup;
 use App\Models\Document;
+use App\Models\MasterOption;
 use App\Models\Provider;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -25,7 +26,7 @@ class DocumentFactory extends Factory
 
         return [
             'provider_id' => Provider::factory(),
-            'type' => fake()->randomElement(DocumentType::cases()),
+            'type' => fake()->randomElement(array_keys(MasterOption::defaults()[MasterOptionGroup::DocumentType->value])),
             'file' => 'documents/'.$fileName,
             'file_name' => $fileName,
             'issued_at' => fake()->dateTimeBetween('-3 years', '-30 days')->format('Y-m-d'),

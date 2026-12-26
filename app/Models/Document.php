@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Enums\DocumentStatus;
-use App\Enums\DocumentType;
 use Database\Factories\DocumentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -56,7 +55,6 @@ class Document extends Model
     protected function casts(): array
     {
         return [
-            'type' => DocumentType::class,
             'status' => DocumentStatus::class,
             'issued_at' => 'date',
             'expires_at' => 'date',

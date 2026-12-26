@@ -4,6 +4,7 @@ namespace App\Filament\Reports;
 
 use App\Enums\AttestationStatus;
 use App\Enums\DocumentStatus;
+use App\Enums\MasterOptionGroup;
 use App\Enums\EnrollmentStage;
 use App\Enums\ProviderStatus;
 use App\Enums\ReportType;
@@ -12,6 +13,7 @@ use App\Enums\TaskStatus;
 use App\Models\Attestation;
 use App\Models\Document;
 use App\Models\Enrollment;
+use App\Models\MasterOption;
 use App\Models\Practice;
 use App\Models\Provider;
 use App\Models\Task;
@@ -487,7 +489,7 @@ class ReportBuilder
             $rows[] = [
                 'provider' => $provider->full_name,
                 'practice' => $provider->practice?->name ?? '—',
-                'document' => Str::headline($document->type->value),
+                'document' => MasterOption::labelFor(MasterOptionGroup::DocumentType, $document->type),
                 'status' => $this->statusCell($status),
                 'expires' => $document->expires_at?->format('M d, Y') ?? 'No expiry',
                 'days_left' => $this->daysLeftCell($daysLeft, $filters->documentWindow),

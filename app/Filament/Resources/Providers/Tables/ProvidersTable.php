@@ -2,12 +2,13 @@
 
 namespace App\Filament\Resources\Providers\Tables;
 
+use App\Enums\MasterOptionGroup;
 use App\Enums\ProviderStatus;
 use App\Filament\Resources\Providers\Actions\MarkAttestedAction;
 use App\Filament\Resources\Providers\ProviderResource;
+use App\Models\MasterOption;
 use App\Models\Provider;
 use App\Models\ProviderLicense;
-use App\Models\ProviderSpecialty;
 use App\Models\User;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
@@ -70,11 +71,7 @@ class ProvidersTable
                     ->options(ProviderStatus::class),
                 SelectFilter::make('specialty')
                     ->label('Specialty')
-                    ->options(fn (): array => ProviderSpecialty::query()
-                        ->distinct()
-                        ->orderBy('specialty')
-                        ->pluck('specialty', 'specialty')
-                        ->all())
+                    ->options(fn (): array => MasterOption::optionsFor(MasterOptionGroup::Specialty))
                     ->query(fn (Builder $query, array $state): Builder => filled($state['value'] ?? null)
                         ? $query->whereHas('specialties', fn (Builder $inner) => $inner->where('specialty', $state['value']))
                         : $query),

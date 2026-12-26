@@ -3,7 +3,8 @@
 namespace Database\Factories;
 
 use App\Enums\LicenseStatus;
-use App\Enums\LicenseType;
+use App\Enums\MasterOptionGroup;
+use App\Models\MasterOption;
 use App\Models\Provider;
 use App\Models\ProviderLicense;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -25,7 +26,7 @@ class ProviderLicenseFactory extends Factory
 
         return [
             'provider_id' => Provider::factory(),
-            'type' => fake()->randomElement(LicenseType::cases()),
+            'type' => fake()->randomElement(array_keys(MasterOption::defaults()[MasterOptionGroup::LicenseType->value])),
             'number' => fake()->bothify('??########'),
             'state' => fake()->stateAbbr(),
             'issued_at' => fake()->dateTimeBetween('-8 years', '-1 year')->format('Y-m-d'),

@@ -3,8 +3,9 @@
 namespace Database\Seeders;
 
 use App\Enums\DocumentStatus;
-use App\Enums\DocumentType;
+use App\Enums\MasterOptionGroup;
 use App\Models\Document;
+use App\Models\MasterOption;
 use App\Models\Provider;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -30,12 +31,13 @@ class DocumentSeeder extends Seeder
         ];
 
         $minimalPdf = "%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n";
+        $types = array_keys(MasterOption::defaults()[MasterOptionGroup::DocumentType->value]);
         $index = 0;
 
         foreach ($buckets as $bucket => $count) {
             for ($i = 0; $i < $count; $i++) {
                 $provider = $providers[$index % $providers->count()];
-                $type = DocumentType::cases()[$index % count(DocumentType::cases())];
+                $type = $types[$index % count($types)];
                 $index++;
 
                 $factory = Document::factory()->state(match ($bucket) {
@@ -46,7 +48,7 @@ class DocumentSeeder extends Seeder
                     'under_review' => ['expires_at' => null, 'status' => DocumentStatus::UnderReview],
                 });
 
-                $fileName = $type->value.'_'.$provider->last_name.'.pdf';
+                $fileName = $type.'_'.$provider->last_name.'.pdf';
 
                 $document = $factory->create([
                     'provider_id' => $provider->id,

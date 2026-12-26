@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Documents\Tables;
 
+use App\Enums\MasterOptionGroup;
+use App\Models\MasterOption;
 use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -11,10 +13,13 @@ class DocumentsTable
 {
     public static function configure(Table $table): Table
     {
+        $documentTypeLabels = MasterOption::labelsFor(MasterOptionGroup::DocumentType);
+
         return $table
             ->columns([
                 TextColumn::make('type')
                     ->label('Type')
+                    ->formatStateUsing(fn (?string $state): string => $documentTypeLabels[$state] ?? $state ?? '—')
                     ->sortable(),
 
                 BadgeColumn::make('status')
@@ -43,14 +48,7 @@ class DocumentsTable
             ->filters([
                 SelectFilter::make('type')
                     ->label('Type')
-                    ->options([
-                        'npi_certificate' => 'NPI Certificate',
-                        'license_document' => 'License Document',
-                        'contract' => 'Contract',
-                        'certification' => 'Certification',
-                        'identifier' => 'Identifier',
-                        'other' => 'Other',
-                    ]),
+                    ->options(fn (): array => MasterOption::optionsFor(MasterOptionGroup::DocumentType)),
 
                 SelectFilter::make('status')
                     ->label('Status')

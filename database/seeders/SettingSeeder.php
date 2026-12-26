@@ -2,7 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Enums\DocumentType;
+use App\Enums\MasterOptionGroup;
+use App\Models\MasterOption;
 use App\Models\Setting;
 use Illuminate\Database\Seeder;
 
@@ -21,7 +22,7 @@ class SettingSeeder extends Seeder
         Setting::set('attestation.reminder_days', [30, 14, 7]);
 
         Setting::set('documents.expiry_warning_days', 60);
-        Setting::set('documents.required_types', array_column(DocumentType::cases(), 'value'));
+        Setting::set('documents.required_types', array_keys(MasterOption::defaults()[MasterOptionGroup::DocumentType->value]));
 
         Setting::set('notifications.email_sender', 'noreply@triorcm.test');
         Setting::set('notifications.attestation_enabled', true);

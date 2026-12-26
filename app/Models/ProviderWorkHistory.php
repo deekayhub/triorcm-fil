@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\WorkHistoryType;
 use Database\Factories\ProviderWorkHistoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -30,7 +29,6 @@ class ProviderWorkHistory extends Model
     protected function casts(): array
     {
         return [
-            'type' => WorkHistoryType::class,
             'from_date' => 'date',
             'to_date' => 'date',
         ];

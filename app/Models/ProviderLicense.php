@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Enums\LicenseStatus;
-use App\Enums\LicenseType;
 use Database\Factories\ProviderLicenseFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -33,7 +32,6 @@ class ProviderLicense extends Model
     {
         return [
             'number' => 'encrypted',
-            'type' => LicenseType::class,
             'status' => LicenseStatus::class,
             'issued_at' => 'date',
             'expires_at' => 'date',

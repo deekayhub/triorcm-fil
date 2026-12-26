@@ -42,6 +42,7 @@ class SidebarNavigationTest extends TestCase
         'Audit Logs' => '/admin/audit-logs',
         'Login Activity' => '/admin/login-activity',
         'Settings' => '/admin/settings',
+        'Master Options' => '/admin/master-options',
     ];
 
     /**

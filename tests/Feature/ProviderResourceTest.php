@@ -3,9 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\AttestationStatus;
-use App\Enums\LicenseType;
 use App\Enums\ProviderStatus;
-use App\Enums\WorkHistoryType;
 use App\Filament\Resources\Providers\Csv\ProviderCsv;
 use App\Filament\Resources\Providers\Pages\CreateProvider;
 use App\Filament\Resources\Providers\Pages\EditProvider;
@@ -489,7 +487,7 @@ class ProviderResourceTest extends TestCase
 
         ProviderLicense::factory()->create([
             'provider_id' => $provider->id,
-            'type' => LicenseType::StateLicense,
+            'type' => 'state_license',
             'number' => 'CA-123456',
             'state' => 'CA',
         ]);
@@ -502,7 +500,7 @@ class ProviderResourceTest extends TestCase
 
         ProviderWorkHistory::factory()->create([
             'provider_id' => $provider->id,
-            'type' => WorkHistoryType::Education,
+            'type' => 'education',
             'institution' => 'Hopkins Medical School',
         ]);
 
