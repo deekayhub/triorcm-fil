@@ -39,6 +39,7 @@ class SidebarNavigationTest extends TestCase
         'Reports' => '/admin/reports',
         'Notifications' => '/admin/notifications',
         'Users & Roles' => '/admin/users',
+        'Roles & Permissions' => '/admin/roles',
         'Audit Logs' => '/admin/audit-logs',
         'Login Activity' => '/admin/login-activity',
         'Settings' => '/admin/settings',
