@@ -6,6 +6,8 @@ use Database\Factories\SettingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 #[Fillable([
     'key',
@@ -14,7 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 class Setting extends Model
 {
     /** @use HasFactory<SettingFactory> */
-    use HasFactory;
+    use HasFactory, LogsActivity;
 
     /**
      * Get the attributes that should be cast.
@@ -44,5 +46,12 @@ class Setting extends Model
     public static function set(string $key, mixed $value): static
     {
         return static::query()->updateOrCreate(['key' => $key], ['value' => $value]);
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['key', 'value'])
+            ->logOnlyDirty();
     }
 }

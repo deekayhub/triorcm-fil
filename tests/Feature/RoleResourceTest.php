@@ -15,9 +15,9 @@ class RoleResourceTest extends TestCase
 {
     use RefreshDatabase;
 
-private function createAdmin(): \App\Models\User
+    private function createAdmin(): User
     {
-        $user = \App\Models\User::factory()->create();
+        $user = User::factory()->create();
         $user->assignRole(Role::findOrCreate('Super Admin', 'web'));
 
         return $user;

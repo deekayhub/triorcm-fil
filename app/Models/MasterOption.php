@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 #[Fillable([
     'group',
@@ -18,7 +20,7 @@ use Illuminate\Support\Str;
 class MasterOption extends Model
 {
     /** @use HasFactory<MasterOptionFactory> */
-    use HasFactory;
+    use HasFactory, LogsActivity;
 
     /**
      * Get the attributes that should be cast.
@@ -154,5 +156,12 @@ class MasterOption extends Model
         }
 
         return static::labelsFor($group)[$value] ?? Str::headline($value);
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['group', 'name', 'value', 'is_active'])
+            ->logOnlyDirty();
     }
 }
