@@ -187,6 +187,10 @@ class ProviderForm
                     ->label('Locations')
                     ->columns(3)
                     ->schema([
+                        TextInput::make('name')
+                            ->label('Practice location name')
+                            ->required()
+                            ->maxLength(255),
                         TextInput::make('address_line1')
                             ->label('Address line 1')
                             ->required()
@@ -211,6 +215,15 @@ class ProviderForm
                         TextInput::make('fax')
                             ->tel()
                             ->maxLength(30),
+                        Toggle::make('telehealth')
+                            ->label('Telehealth')
+                            ->helperText('Yes / No')
+                            ->default(false),
+                        Textarea::make('office_hours')
+                            ->label('Office hours')
+                            ->placeholder('e.g. Mon–Fri 9:00 AM – 5:00 PM')
+                            ->maxLength(500)
+                            ->columnSpanFull(),
                         Toggle::make('is_primary')
                             ->label('Primary location'),
                         Toggle::make('accepting_new_patients')

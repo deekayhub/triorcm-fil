@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
     'provider_id',
+    'name',
     'address_line1',
     'address_line2',
     'city',
@@ -17,6 +18,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'zip',
     'phone',
     'fax',
+    'telehealth',
+    'office_hours',
     'is_primary',
     'accepting_new_patients',
 ])]
@@ -35,6 +38,8 @@ class ProviderLocation extends Model
         return [
             'is_primary' => 'boolean',
             'accepting_new_patients' => 'boolean',
+            'telehealth' => 'boolean',
+            'office_hours' => 'array',
         ];
     }
 

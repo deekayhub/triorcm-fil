@@ -296,14 +296,20 @@ class ProviderInfolist
             RepeatableEntry::make('locations')
                 ->hiddenLabel()
                 ->table([
+                    TableColumn::make('Name'),
                     TableColumn::make('Address'),
                     TableColumn::make('City'),
                     TableColumn::make('Phone'),
                     TableColumn::make('Fax'),
+                    TableColumn::make('Telehealth'),
+                    TableColumn::make('Office hours'),
                     TableColumn::make('Primary'),
                     TableColumn::make('Accepting patients'),
                 ])
                 ->schema([
+                    TextEntry::make('name')
+                        ->label('Name')
+                        ->placeholder('—'),
                     TextEntry::make('address_line1')
                         ->label('Address')
                         ->formatStateUsing(fn (?string $state, $record): string => trim(implode(' ', array_filter([
@@ -319,6 +325,14 @@ class ProviderInfolist
                     TextEntry::make('phone')
                         ->placeholder('—'),
                     TextEntry::make('fax')
+                        ->placeholder('—'),
+                    TextEntry::make('telehealth')
+                        ->label('Telehealth')
+                        ->badge()
+                        ->formatStateUsing(fn (bool $state): string => $state ? 'Yes' : 'No')
+                        ->color(fn (bool $state): string => $state ? 'success' : 'gray'),
+                    TextEntry::make('office_hours')
+                        ->label('Office hours')
                         ->placeholder('—'),
                     TextEntry::make('is_primary')
                         ->label('Primary')

@@ -20,6 +20,7 @@ class ProviderLocationFactory extends Factory
     {
         return [
             'provider_id' => Provider::factory(),
+            'name' => fake()->optional()->company(),
             'address_line1' => fake()->streetAddress(),
             'address_line2' => fake()->optional()->secondaryAddress(),
             'city' => fake()->city(),
@@ -27,6 +28,14 @@ class ProviderLocationFactory extends Factory
             'zip' => fake()->postcode(),
             'phone' => fake()->numerify('(###) ###-####'),
             'fax' => fake()->optional(0.6)->numerify('(###) ###-####'),
+            'telehealth' => fake()->boolean(25),
+            'office_hours' => fake()->boolean(50) ? [
+                ['day' => 'Monday', 'start_time' => '09:00', 'end_time' => '17:00'],
+                ['day' => 'Tuesday', 'start_time' => '09:00', 'end_time' => '17:00'],
+                ['day' => 'Wednesday', 'start_time' => '09:00', 'end_time' => '17:00'],
+                ['day' => 'Thursday', 'start_time' => '09:00', 'end_time' => '17:00'],
+                ['day' => 'Friday', 'start_time' => '09:00', 'end_time' => '17:00'],
+            ] : null,
             'is_primary' => false,
             'accepting_new_patients' => fake()->boolean(75),
         ];
