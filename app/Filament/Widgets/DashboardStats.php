@@ -161,12 +161,6 @@ class DashboardStats extends BaseWidget
                 ->chart($this->dailyCounts('tasks'))
                 ->color($urgentTasks > 0 ? 'danger' : 'warning')
                 ->icon('heroicon-o-clipboard-document-list'),
-            Stat::make('Successful sign-ins', $successfulLogins)
-                ->description("{$failedLogins} ".Str::plural('failed attempt', $failedLogins))
-                ->descriptionIcon($failedLogins > 0 ? 'heroicon-m-exclamation-triangle' : 'heroicon-m-shield-check')
-                ->chart($this->dailyCounts('login_events', conditions: ['status' => LoginEventStatus::Success->value]))
-                ->color($failedLogins > 0 ? 'warning' : 'success')
-                ->icon('heroicon-o-arrow-left-end-on-rectangle'),
             Stat::make('Payer network', $payers)
                 ->description("{$practices} ".Str::plural('practice', $practices))
                 ->descriptionIcon('heroicon-m-building-office-2')

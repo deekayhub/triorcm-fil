@@ -31,10 +31,19 @@ class AdminPanelProvider extends PanelProvider
             ->login(Login::class)
             ->databaseNotifications()
             ->globalSearch(false)
+            ->breadcrumbs(false)
             ->profile()
             ->renderHook(
                 PanelsRenderHook::GLOBAL_SEARCH_BEFORE,
                 fn (): View => view('filament.components.command-palette'),
+            )
+            ->renderHook(
+                PanelsRenderHook::USER_MENU_BEFORE,
+                fn (): View => view('filament.components.fullscreen-toggle'),
+            )
+            ->renderHook(
+                PanelsRenderHook::USER_MENU_BEFORE,
+                fn (): View => view('filament.components.dark-mode-toggle'),
             )
             ->brandName('TrioRCM')
             ->brandLogo(fn () => view('filament.admin.logo'))

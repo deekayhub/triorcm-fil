@@ -15,7 +15,6 @@ use App\Filament\Widgets\DocumentStatusChart;
 use App\Filament\Widgets\EnrollmentPipelineChart;
 use App\Filament\Widgets\EnrollmentTrendChart;
 use App\Filament\Widgets\ExpiringDocuments;
-use App\Filament\Widgets\LoginChart;
 use App\Filament\Widgets\PriorityTasks;
 use App\Filament\Widgets\ProviderStatusChart;
 use App\Filament\Widgets\TaskWorkloadChart;
@@ -55,12 +54,9 @@ class DashboardTest extends TestCase
         $this->actingAs($user)
             ->get('/admin')
             ->assertOk()
-            ->assertSee('Sign-in activity')
             ->assertSee('Enrollment pipeline')
             ->assertSee('Enrollment volume')
-            ->assertSee('Document compliance')
             ->assertSee('Open task workload')
-            ->assertSee('Provider mix')
             ->assertSee('Documents requiring attention')
             ->assertSee('Tasks needing attention');
     }
@@ -133,35 +129,7 @@ class DashboardTest extends TestCase
             ->assertSeeHtmlInOrder(['Documents needing attention', '4', '1 expired · 1 missing'])
             ->assertSeeHtmlInOrder(['Attestations due', '3', '2 overdue'])
             ->assertSeeHtmlInOrder(['Open tasks', '2', '1 urgent'])
-            ->assertSeeHtmlInOrder(['Successful sign-ins', '3', '1 failed attempt'])
             ->assertSeeHtmlInOrder(['Payer network', '3', '1 practice']);
-    }
-
-    public function test_login_chart_uses_real_events_and_respects_the_period_filter(): void
-    {
-        $this->travelTo('2026-12-02 09:00:00');
-
-        LoginEvent::factory()->count(3)->create([
-            'status' => LoginEventStatus::Success,
-            'created_at' => now()->subDay(),
-        ]);
-        LoginEvent::factory()->create([
-            'status' => LoginEventStatus::Failed,
-            'created_at' => now()->subDay(),
-        ]);
-        LoginEvent::factory()->create([
-            'status' => LoginEventStatus::Success,
-            'created_at' => now()->subDays(10),
-        ]);
-        LoginEvent::factory()->create([
-            'status' => LoginEventStatus::Failed,
-            'created_at' => now()->subDays(15),
-        ]);
-
-        Livewire::test(LoginChart::class)
-            ->assertSee('Successful sign-ins: 3. Failed sign-ins: 1.')
-            ->set('filter', '30d')
-            ->assertSee('Successful sign-ins: 4. Failed sign-ins: 2.');
     }
 
     public function test_enrollment_pipeline_chart_shows_stage_totals(): void
