@@ -2,21 +2,12 @@
 
 namespace App\Filament\Widgets;
 
-use App\Enums\AttestationStatus;
-use App\Enums\DocumentStatus;
 use App\Enums\EnrollmentStage;
-use App\Enums\LoginEventStatus;
 use App\Enums\ProviderStatus;
-use App\Enums\TaskPriority;
-use App\Enums\TaskStatus;
-use App\Models\Attestation;
-use App\Models\Document;
 use App\Models\Enrollment;
-use App\Models\LoginEvent;
 use App\Models\Payer;
 use App\Models\Practice;
 use App\Models\Provider;
-use App\Models\Task;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 use Illuminate\Support\Carbon;
@@ -74,53 +65,6 @@ class DashboardStats extends BaseWidget
             ? (int) round(($approvedEnrollments / $totalEnrollments) * 100)
             : 0;
 
-        $expiredDocuments = Document::query()
-            ->where('status', DocumentStatus::Expired)
-            ->count();
-        $missingDocuments = Document::query()
-            ->where('status', DocumentStatus::Missing)
-            ->count();
-        $documentsNeedingAttention = Document::query()
-            ->whereIn('status', [
-                DocumentStatus::Expiring,
-                DocumentStatus::Expired,
-                DocumentStatus::Missing,
-            ])
-            ->count();
-
-        $overdueAttestations = Attestation::query()
-            ->where('status', AttestationStatus::Overdue)
-            ->count();
-        $attestationsDue = Attestation::query()
-            ->whereIn('status', [
-                AttestationStatus::DueSoon,
-                AttestationStatus::Overdue,
-            ])
-            ->count();
-
-        $openTasks = Task::query()
-            ->whereIn('status', [
-                TaskStatus::Open,
-                TaskStatus::InProgress,
-            ])
-            ->count();
-        $urgentTasks = Task::query()
-            ->whereIn('status', [
-                TaskStatus::Open,
-                TaskStatus::InProgress,
-            ])
-            ->where('priority', TaskPriority::Urgent)
-            ->count();
-
-        $successfulLogins = LoginEvent::query()
-            ->where('status', LoginEventStatus::Success)
-            ->where('created_at', '>=', now()->subDays(6)->startOfDay())
-            ->count();
-        $failedLogins = LoginEvent::query()
-            ->where('status', LoginEventStatus::Failed)
-            ->where('created_at', '>=', now()->subDays(6)->startOfDay())
-            ->count();
-
         $payers = Payer::query()->count();
         $practices = Practice::query()->count();
 
@@ -143,24 +87,6 @@ class DashboardStats extends BaseWidget
                 ->chart($this->dailyCounts('enrollments', conditions: ['status' => EnrollmentStage::Approved->value]))
                 ->color('success')
                 ->icon('heroicon-o-check-circle'),
-            Stat::make('Documents needing attention', $documentsNeedingAttention)
-                ->description("{$expiredDocuments} expired · {$missingDocuments} missing")
-                ->descriptionIcon('heroicon-m-exclamation-triangle')
-                ->chart($this->dailyCounts('documents'))
-                ->color(($expiredDocuments + $missingDocuments) > 0 ? 'danger' : 'warning')
-                ->icon('heroicon-o-document-minus'),
-            Stat::make('Attestations due', $attestationsDue)
-                ->description("{$overdueAttestations} overdue")
-                ->descriptionIcon($overdueAttestations > 0 ? 'heroicon-m-exclamation-circle' : 'heroicon-m-calendar-days')
-                ->chart($this->upcomingAttestations())
-                ->color($overdueAttestations > 0 ? 'danger' : 'warning')
-                ->icon('heroicon-o-check-badge'),
-            Stat::make('Open tasks', $openTasks)
-                ->description("{$urgentTasks} urgent")
-                ->descriptionIcon('heroicon-m-bolt')
-                ->chart($this->dailyCounts('tasks'))
-                ->color($urgentTasks > 0 ? 'danger' : 'warning')
-                ->icon('heroicon-o-clipboard-document-list'),
             Stat::make('Payer network', $payers)
                 ->description("{$practices} ".Str::plural('practice', $practices))
                 ->descriptionIcon('heroicon-m-building-office-2')
@@ -201,20 +127,5 @@ class DashboardStats extends BaseWidget
         return collect(range(0, 6))
             ->map(fn (int $offset): int => (int) ($totals[$start->copy()->addDays($offset)->toDateString()] ?? 0))
             ->all();
-    }
-
-    /**
-     * Count attestations becoming due over the next seven days.
-     *
-     * @return array<int, int>
-     */
-    private function upcomingAttestations(): array
-    {
-        return $this->dailyCounts(
-            table: 'attestations',
-            column: 'due_at',
-            start: today(),
-            end: today()->addDays(6)->endOfDay(),
-        );
     }
 }

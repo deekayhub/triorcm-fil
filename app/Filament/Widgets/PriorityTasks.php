@@ -84,6 +84,7 @@ class PriorityTasks extends TableWidget
             ])
             ->defaultSort('due_at')
             ->paginated(false)
+            ->searchable(false)
             ->emptyStateHeading('No open tasks')
             ->emptyStateDescription('Everything assigned is complete or cancelled.')
             ->emptyStateIcon('heroicon-o-check-circle');

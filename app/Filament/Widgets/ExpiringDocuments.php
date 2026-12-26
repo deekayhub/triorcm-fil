@@ -82,6 +82,7 @@ class ExpiringDocuments extends TableWidget
             ])
             ->defaultSort('expires_at')
             ->paginated(false)
+            ->searchable(false)
             ->emptyStateHeading('No documents need attention')
             ->emptyStateDescription('Every tracked document is valid and on file.')
             ->emptyStateIcon('heroicon-o-document-check');

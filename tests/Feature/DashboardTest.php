@@ -10,6 +10,7 @@ use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Filament\Resources\Documents\DocumentResource;
 use App\Filament\Resources\Tasks\TaskResource;
+use App\Filament\Widgets\AttestationStatusChart;
 use App\Filament\Widgets\DashboardStats;
 use App\Filament\Widgets\DocumentStatusChart;
 use App\Filament\Widgets\EnrollmentPipelineChart;
@@ -126,9 +127,6 @@ class DashboardTest extends TestCase
             ->assertSeeHtmlInOrder(['Active providers', '2', '1 pending onboarding'])
             ->assertSeeHtmlInOrder(['In-flight enrollments', '3', '1 submitted to payers'])
             ->assertSeeHtmlInOrder(['Approved enrollments', '1', '25% approval rate'])
-            ->assertSeeHtmlInOrder(['Documents needing attention', '4', '1 expired · 1 missing'])
-            ->assertSeeHtmlInOrder(['Attestations due', '3', '2 overdue'])
-            ->assertSeeHtmlInOrder(['Open tasks', '2', '1 urgent'])
             ->assertSeeHtmlInOrder(['Payer network', '3', '1 practice']);
     }
 
@@ -212,6 +210,16 @@ class DashboardTest extends TestCase
 
         Livewire::test(TaskWorkloadChart::class)
             ->assertSee('Open tasks by priority. Low: 0, Medium: 0, High: 2, Urgent: 1.');
+    }
+
+    public function test_attestation_status_chart_counts_every_status(): void
+    {
+        Attestation::factory()->create(['due_at' => now()->subDays(5)]);
+        Attestation::factory()->create(['due_at' => now()->addDays(10)]);
+        Attestation::factory()->create(['due_at' => now()->addDays(90)]);
+
+        Livewire::test(AttestationStatusChart::class)
+            ->assertSee('Attestations by status. Current: 1, Due in 30 days: 1, Overdue: 1.');
     }
 
     public function test_provider_status_chart_shows_provider_mix(): void
