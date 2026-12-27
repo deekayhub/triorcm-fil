@@ -5,13 +5,13 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->intended(route('filament.admin.auth.login'));
 });
 
 Route::get('/clear-cache', function () {
     try {
         Artisan::call('optimize:clear');
-    } catch (\Throwable $e) {
+    } catch (Throwable $e) {
         return response()->json([
             'message' => 'Cache clear failed.',
             'error' => $e->getMessage(),
@@ -43,9 +43,9 @@ Route::get('/fix-storage-symlink', function () {
 
         return response()->json([
             'status' => 'success',
-            'details' => $output
+            'details' => $output,
         ]);
-    } catch (\Exception $e) {
+    } catch (Exception $e) {
         return response()->json([
             'status' => 'error',
             'message' => $e->getMessage(),
@@ -65,7 +65,7 @@ Route::get('/publish-filament-assets', function () {
             'message' => 'Filament assets published successfully.',
             'output' => Artisan::output(),
         ]);
-    } catch (\Exception $e) {
+    } catch (Exception $e) {
         return response()->json([
             'status' => 'error',
             'message' => $e->getMessage(),
@@ -82,7 +82,7 @@ Route::get('/optimize-filament', function () {
             'message' => 'Filament components cached successfully.',
             'output' => Artisan::output(),
         ]);
-    } catch (\Exception $e) {
+    } catch (Exception $e) {
         return response()->json([
             'status' => 'error',
             'message' => $e->getMessage(),

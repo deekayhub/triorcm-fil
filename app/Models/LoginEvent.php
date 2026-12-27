@@ -36,4 +36,34 @@ class LoginEvent extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function getBrowserAttribute(): ?string
+    {
+        $agent = $this->user_agent;
+
+        if (blank($agent)) {
+            return null;
+        }
+
+        $patterns = [
+            '/Chrome\/([\d.]+)/i' => 'Chrome',
+            '/Chromium\/([\d.]+)/i' => 'Chromium',
+            '/Safari\/([\d.]+)/i' => 'Safari',
+            '/Firefox\/([\d.]+)/i' => 'Firefox',
+            '/Edge\/([\d.]+)/i' => 'Edge',
+            '/Edg\/([\d.]+)/i' => 'Edge',
+            '/Opera\/([\d.]+)/i' => 'Opera',
+            '/OPR\/([\d.]+)/i' => 'Opera',
+            '/MSIE/i' => 'Internet Explorer',
+            '/Trident/i' => 'Internet Explorer',
+        ];
+
+        foreach ($patterns as $pattern => $browser) {
+            if (preg_match($pattern, $agent)) {
+                return $browser;
+            }
+        }
+
+        return 'Other';
+    }
 }

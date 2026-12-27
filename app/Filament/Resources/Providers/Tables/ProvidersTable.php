@@ -129,7 +129,6 @@ class ProvidersTable
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
-                MarkAttestedAction::make(),
                 DeleteAction::make()
                     ->visible(fn (Provider $record): bool => ! $record->trashed()),
                 RestoreAction::make()
