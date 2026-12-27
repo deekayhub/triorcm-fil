@@ -138,6 +138,7 @@
         {{-- Report workspace --}}
         <section class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10">
             <div class="overflow-x-auto border-b border-gray-200 px-4 pt-4 dark:border-white/10">
+                <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Report</p>
                 <x-filament::tabs>
                     @foreach ($reportTypes as $type)
                         <x-filament::tabs.item
