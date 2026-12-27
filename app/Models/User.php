@@ -15,7 +15,7 @@ use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'is_active', 'last_login_at', 'two_factor_enabled'])]
+#[Fillable(['name', 'email', 'phone', 'address', 'profile_image', 'password', 'is_active', 'last_login_at', 'two_factor_enabled'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser
 {
@@ -27,7 +27,7 @@ class User extends Authenticatable implements FilamentUser
      *
      * @var list<string>
      */
-    protected array $logAttributes = ['name', 'email', 'is_active', 'two_factor_enabled'];
+    protected array $logAttributes = ['name', 'email', 'phone', 'address', 'profile_image', 'is_active', 'two_factor_enabled'];
 
     public function getActivitylogOptions(): LogOptions
     {

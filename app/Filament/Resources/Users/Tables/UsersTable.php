@@ -12,6 +12,7 @@ use Filament\Actions\EditAction;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
@@ -24,6 +25,12 @@ class UsersTable
     {
         return $table
             ->columns([
+                ImageColumn::make('profile_image')
+                    ->label('Profile')
+                    ->circular()
+                    ->size(40)
+                    ->disk('public')
+                    ->defaultImageUrl(asset('images/default-avatar.svg')),
                 TextColumn::make('name')
                     ->searchable()
                     ->sortable()

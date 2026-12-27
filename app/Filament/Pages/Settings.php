@@ -7,7 +7,9 @@ use BackedEnum;
 use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use UnitEnum;
 
@@ -44,32 +46,87 @@ class Settings extends Page implements HasForms
     {
         return $schema
             ->schema([
-                \Filament\Schemas\Components\Tabs::make('Settings')
-                    ->tabs([
-                        \Filament\Schemas\Components\Tabs\Tab::make('General')
-                            ->schema([
-                                Forms\Components\TextInput::make('general.company_name')->label('Company name'),
-                                Forms\Components\TextInput::make('general.support_email')->label('Support email'),
-                                Forms\Components\TextInput::make('general.timezone')->label('Timezone'),
-                            ]),
-                        \Filament\Schemas\Components\Tabs\Tab::make('Attestation')
-                            ->schema([
-                                Forms\Components\TextInput::make('attestation.cycle')->numeric()->label('Cycle (days)'),
-                            ]),
-                        \Filament\Schemas\Components\Tabs\Tab::make('Documents')
-                            ->schema([
-                                Forms\Components\TextInput::make('documents.expiry_window')->numeric()->label('Expiry warning window (days)'),
-                            ]),
-                        \Filament\Schemas\Components\Tabs\Tab::make('Notifications')
-                            ->schema([
-                                Forms\Components\TextInput::make('notifications.sender')->label('Email sender'),
-                            ]),
-                        \Filament\Schemas\Components\Tabs\Tab::make('Security')
-                            ->schema([
-                                Forms\Components\TextInput::make('security.session_timeout')->numeric()->label('Session timeout (min)'),
-                                Forms\Components\Toggle::make('security.enforce_2fa')->label('Enforce 2FA'),
-                            ]),
-                    ]),
+                Section::make('General')
+                    ->description('Company identity and regional preferences.')
+                    ->icon('heroicon-o-building-office')
+                    ->schema([
+                        Forms\Components\TextInput::make('general.company_name')
+                            ->label('Company name')
+                            ->required()
+                            ->maxLength(255),
+
+                        Forms\Components\TextInput::make('general.support_email')
+                            ->label('Support email')
+                            ->email()
+                            ->required()
+                            ->maxLength(255),
+
+                        Forms\Components\TextInput::make('general.timezone')
+                            ->label('Timezone')
+                            ->required()
+                            ->maxLength(255),
+                    ])
+                    ->columns(2),
+
+                Section::make('Attestation')
+                    ->description('Credentialing cycle and reminder configuration.')
+                    ->icon('heroicon-o-document-text')
+                    ->schema([
+                        Forms\Components\TextInput::make('attestation.cycle')
+                            ->label('Cycle (days)')
+                            ->numeric()
+                            ->required()
+                            ->minValue(1)
+                            ->maxValue(365),
+
+                        Forms\Components\TextInput::make('attestation.reminders')
+                            ->label('Reminder days')
+                            ->helperText('Comma-separated days before expiry (e.g. 30, 14, 7)')
+                            ->maxLength(255),
+                    ])
+                    ->columns(2),
+
+                Section::make('Documents')
+                    ->description('Document expiry warning window.')
+                    ->icon('heroicon-o-folder')
+                    ->schema([
+                        Forms\Components\TextInput::make('documents.expiry_window')
+                            ->label('Expiry warning window (days)')
+                            ->numeric()
+                            ->required()
+                            ->minValue(7)
+                            ->maxValue(365),
+                    ])
+                    ->columns(1),
+
+                Section::make('Notifications')
+                    ->description('Outgoing email sender address.')
+                    ->icon('heroicon-o-bell')
+                    ->schema([
+                        Forms\Components\TextInput::make('notifications.sender')
+                            ->label('Email sender')
+                            ->email()
+                            ->required()
+                            ->maxLength(255),
+                    ])
+                    ->columns(1),
+
+                Section::make('Security')
+                    ->description('Session and authentication policies.')
+                    ->icon('heroicon-o-shield-check')
+                    ->schema([
+                        Forms\Components\TextInput::make('security.session_timeout')
+                            ->label('Session timeout (minutes)')
+                            ->numeric()
+                            ->required()
+                            ->minValue(5)
+                            ->maxValue(10080),
+
+                        Forms\Components\Toggle::make('security.enforce_2fa')
+                            ->label('Enforce two-factor authentication')
+                            ->helperText('When enabled, all users must configure 2FA to sign in.'),
+                    ])
+                    ->columns(2),
             ])
             ->statePath('data');
     }
@@ -80,5 +137,10 @@ class Settings extends Page implements HasForms
         foreach ($state as $key => $value) {
             Setting::set($key, $value);
         }
+
+        Notification::make()
+            ->title('Settings saved')
+            ->success()
+            ->send();
     }
 }
