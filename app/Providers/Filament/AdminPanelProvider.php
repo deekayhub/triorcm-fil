@@ -47,6 +47,7 @@ class AdminPanelProvider extends PanelProvider
             )
             ->brandName('TrioRCM')
             ->brandLogo(fn () => view('filament.admin.logo'))
+            ->favicon('/favicon.svg')
             ->colors([
                 'primary' => Color::Blue,
             ])
