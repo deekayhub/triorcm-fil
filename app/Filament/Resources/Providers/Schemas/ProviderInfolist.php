@@ -20,6 +20,7 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\Models\Activity;
 
@@ -243,6 +244,7 @@ class ProviderInfolist
                     TableColumn::make('Issued'),
                     TableColumn::make('Expires'),
                     TableColumn::make('Status'),
+                    TableColumn::make('Attachment'),
                 ])
                 ->schema([
                     TextEntry::make('type')
@@ -274,6 +276,11 @@ class ProviderInfolist
                             LicenseStatus::Suspended => 'warning',
                             LicenseStatus::Pending => 'gray',
                         }),
+                    TextEntry::make('file')
+                        ->label('Attachment')
+                        ->placeholder('—')
+                        ->formatStateUsing(fn (?string $state): string => $state ? 'View file' : '—')
+                        ->url(fn (?string $state): ?string => $state ? Storage::disk('local')->temporaryUrl($state, now()->addMinutes(5)) : null, true),
                 ]),
         ];
     }
