@@ -42,6 +42,11 @@ class DocumentResource extends Resource
         return [];
     }
 
+    public static function canCreate($record = null): bool
+    {
+        return true;
+    }
+
     public static function getPages(): array
     {
         return [

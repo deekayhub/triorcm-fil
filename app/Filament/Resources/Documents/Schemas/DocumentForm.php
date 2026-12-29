@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Documents\Schemas;
 
 use App\Enums\MasterOptionGroup;
 use App\Models\MasterOption;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -18,6 +19,24 @@ class DocumentForm
             ->components([
                 Section::make('Document Details')
                     ->schema([
+                        Select::make('provider_id')
+                            ->label('Provider')
+                            ->relationship('provider', 'first_name')
+                            ->searchable()
+                            ->preload()
+                            ->required(),
+
+                        FileUpload::make('file')
+                            ->label('Attachment')
+                            ->disk('local')
+                            ->directory('documents')
+                            ->visibility('private')
+                            ->acceptedFileTypes(['application/pdf', 'image/*'])
+                            ->maxSize(10240)
+                            ->downloadable()
+                            ->openable()
+                            ->helperText('Drag & drop or click to upload.'),
+
                         Select::make('type')
                             ->label('Type')
                             ->options(fn (): array => MasterOption::optionsFor(MasterOptionGroup::DocumentType))
@@ -43,10 +62,6 @@ class DocumentForm
                                 'under_review' => 'Under Review',
                             ])
                             ->required(),
-
-                        TextInput::make('uploaded_by')
-                            ->label('Uploaded By')
-                            ->maxLength(255),
 
                         Textarea::make('notes')
                             ->label('Notes')

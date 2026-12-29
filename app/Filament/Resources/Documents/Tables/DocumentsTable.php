@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Documents\Tables;
 
 use App\Enums\MasterOptionGroup;
+use App\Models\Document;
 use App\Models\MasterOption;
 use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -25,9 +26,10 @@ class DocumentsTable
                 BadgeColumn::make('status')
                     ->label('Status'),
 
-                TextColumn::make('provider.name')
+                TextColumn::make('provider')
                     ->label('Provider')
-                    ->sortable(),
+                    ->getStateUsing(fn (Document $record): string => trim(($record->provider?->first_name ?? '').' '.($record->provider?->last_name ?? '')) ?: '—')
+                    ->searchable(['provider.first_name', 'provider.last_name']),
 
                 TextColumn::make('issued_at')
                     ->label('Issued At')
@@ -37,9 +39,9 @@ class DocumentsTable
                     ->label('Expires At')
                     ->dateTime(),
 
-                TextColumn::make('uploaded_by')
+                TextColumn::make('uploadedBy.name')
                     ->label('Uploaded By')
-                    ->searchable(),
+                    ->placeholder('—'),
 
                 TextColumn::make('created_at')
                     ->label('Created At')
