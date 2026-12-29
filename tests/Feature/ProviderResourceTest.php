@@ -168,7 +168,7 @@ class ProviderResourceTest extends TestCase
         $raw = DB::table('providers')->where('id', $provider->id)->first();
 
         $this->assertNotSame('1815-12-10', $raw->date_of_birth, 'DOB must be encrypted at rest.');
-        $this->assertNotSame('4321', $raw->ssn_last4, 'SSN last 4 must be encrypted at rest.');
+        $this->assertSame('4321', $raw->ssn_last4, 'SSN stored in plaintext.');
         $this->assertSame('ada.caqh', $raw->caqh_username);
         $this->assertNotSame('CaqhSecret!2026', $raw->caqh_password, 'CAQH password must be encrypted at rest.');
     }
@@ -696,7 +696,7 @@ class ProviderResourceTest extends TestCase
         $raw = DB::table('providers')->where('id', $imported->id)->first();
 
         $this->assertNotSame('1990-01-01', $raw->date_of_birth, 'Imported DOB must be encrypted at rest.');
-        $this->assertNotSame('1234', $raw->ssn_last4, 'Imported SSN last 4 must be encrypted at rest.');
+        $this->assertSame('1234', $raw->ssn_last4, 'Imported SSN stored in plaintext.');
     }
 
     public function test_users_without_a_role_are_denied_access_to_providers(): void

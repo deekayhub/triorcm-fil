@@ -61,9 +61,8 @@ class ProviderForm
                     ->placeholder('Not specified')
                     ->searchable(),
                 TextInput::make('ssn_last4')
-                    ->label('SSN (last 4)')
-                    ->helperText('Stored encrypted.')
-                    ->maxLength(4)
+                    ->label('SSN')
+                    ->maxLength(9)
                     ->numeric()
                     ->required(),
                 TextInput::make('npi')

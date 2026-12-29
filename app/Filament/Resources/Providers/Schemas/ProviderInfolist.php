@@ -119,7 +119,8 @@ class ProviderInfolist
                         ->copyable()
                         ->placeholder('—'),
                     TextEntry::make('ssn_last4')
-                        ->label('SSN (last 4)'),
+                        ->label('SSN')
+                        ->copyable(),
                     TextEntry::make('status')
                         ->badge()
                         ->color(fn (ProviderStatus $state): string => match ($state) {

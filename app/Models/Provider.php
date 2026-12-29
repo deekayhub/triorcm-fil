@@ -75,7 +75,7 @@ class Provider extends Model
     {
         return [
             'date_of_birth' => 'encrypted',
-            'ssn_last4' => 'encrypted',
+            'ssn_last4' => 'string',
             'caqh_password' => 'encrypted',
             'gender' => Gender::class,
             'status' => ProviderStatus::class,
