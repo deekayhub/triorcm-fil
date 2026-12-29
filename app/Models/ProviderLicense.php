@@ -15,6 +15,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
     'provider_id',
     'type',
     'number',
+    'file',
     'state',
     'issued_at',
     'expires_at',

@@ -8,6 +8,7 @@ use App\Enums\MasterOptionGroup;
 use App\Enums\ProviderStatus;
 use App\Models\MasterOption;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Repeater\TableColumn;
 use Filament\Forms\Components\Select;
@@ -174,6 +175,17 @@ class ProviderForm
                             ->options(LicenseStatus::class)
                             ->default(LicenseStatus::Active->value)
                             ->required(),
+                        FileUpload::make('file')
+                            ->label('Attachment')
+                            ->disk('local')
+                            ->directory('provider-licenses')
+                            ->visibility('private')
+                            ->acceptedFileTypes(['application/pdf', 'image/*'])
+                            ->maxSize(10240)
+                            ->downloadable()
+                            ->openable()
+                            ->columnSpanFull()
+                            ->helperText('Drag & drop or click to upload (PDF or image, max 10 MB).'),
                     ]),
             ]);
     }
